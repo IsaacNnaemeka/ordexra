@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import cafeHeroImage from "./assets/hero/cafe-barista.jpg";
 import restaurantHeroImage from "./assets/hero/restaurant.jpg";
 import hotelHeroImage from "./assets/hero/hotel.jpg";
 import retailHeroImage from "./assets/hero/retail.jpg";
+import entrepreneurHeroImage from "./assets/hero/entrepreneur-hero.png";
+import cloudSkyHeroImage from "./assets/hero/cloud-sky-hero.png";
 
 const BRAND = "ScanServe";
 // Replace these example contact numbers with confirmed support numbers.
@@ -351,26 +353,26 @@ function Phone({ screen = 1 }) {
 function Nav() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="nav-wrap">
-      <nav className="nav">
-        <a href="#" className="logo">
-          <span className="logo__dot" /> {BRAND}
+    <header className="absolute inset-x-0 top-0 z-50 px-4">
+      <nav className="relative mx-auto mt-5 flex max-w-[1150px] items-center justify-between gap-5 rounded-full border border-white/60 bg-white/45 py-2 pr-2 pl-6 shadow-[0_10px_35px_rgba(32,90,128,.10)] backdrop-blur-xl">
+        <a href="#" className="inline-flex items-center gap-2.5 font-brand-serif text-[21px] font-extrabold">
+          <span className="inline-block size-[18px] rounded-[50%_50%_50%_4px] bg-brand-tomato" /> {BRAND}
         </a>
-        <div className={`nav__links ${open ? "is-open" : ""}`}>
+        <div className={`${open ? "flex" : "hidden"} absolute top-[calc(100%+10px)] right-0 left-0 flex-col items-start rounded-3xl border border-brand-line bg-brand-paper px-6 py-2.5 text-[15px] font-medium md:static md:flex md:flex-row md:items-center md:gap-[30px] md:border-0 md:bg-transparent md:p-0`}>
           {NAV.map((n) => (
-            <a key={n.label} href={n.href} onClick={() => setOpen(false)}>
+            <a className="w-full py-3 hover:text-brand-tomato md:w-auto md:py-0" key={n.label} href={n.href} onClick={() => setOpen(false)}>
               {n.label}
             </a>
           ))}
-          <a href="/login" className="nav__login">
+          <a href="/login" className="w-full py-3 hover:text-brand-tomato md:w-auto md:py-0">
             Log in
           </a>
         </div>
-        <a href="/signup" className="btn btn--dark">
+        <a href="/signup" className="ml-auto inline-flex items-center justify-center rounded-full bg-[#101828] px-4 py-2.5 text-[15px] font-bold text-white transition hover:-translate-y-0.5 md:ml-0 md:px-[22px] md:py-3">
           Get started
         </a>
         <button
-          className="burger"
+          className="border-0 bg-transparent text-[22px] md:hidden"
           aria-label="Menu"
           onClick={() => setOpen(!open)}
         >
@@ -382,7 +384,7 @@ function Nav() {
 }
 
 /* ---------- Hero ---------- */
-function Hero() {
+function LegacyHero() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const slide = HERO_SLIDES[activeSlide];
@@ -401,12 +403,12 @@ function Hero() {
   }, [paused]);
 
   return (
-    <section className="hero">
-      <div className="wrap hero-showcase">
-        <div className="hero-showcase__slides">
+    <section className="bg-brand-green px-3 pt-3.5 md:px-4 md:pt-7">
+      <div className="page-wrap relative isolate min-h-[640px] overflow-hidden rounded-[20px] text-white md:min-h-[min(650px,calc(100vh-145px))] md:rounded-[26px]">
+        <div className="absolute inset-0 -z-30">
           {HERO_SLIDES.map((item, index) => (
             <img
-              className="hero-showcase__image"
+              className="absolute inset-0 size-full scale-[1.025] object-cover object-[64%_center] opacity-0 transition-[opacity,transform] duration-700 data-[active=true]:scale-100 data-[active=true]:opacity-100 md:object-center"
               data-active={activeSlide === index}
               src={item.image}
               alt={activeSlide === index ? item.alt : ""}
@@ -415,50 +417,194 @@ function Hero() {
             />
           ))}
         </div>
-        <div className="hero-showcase__shade" aria-hidden="true" />
-        <div className="hero-showcase__copy">
-          <h1>
+        <div className="absolute inset-0 -z-20 bg-[linear-gradient(90deg,rgba(3,31,24,.94),rgba(3,31,24,.52)),linear-gradient(0deg,rgba(3,31,24,.7),transparent_55%)] md:bg-[linear-gradient(90deg,rgba(3,31,24,.96)_0%,rgba(3,31,24,.76)_34%,rgba(3,31,24,.18)_70%,rgba(3,31,24,.08)_100%)]" aria-hidden="true" />
+        <div className="absolute top-[43%] right-6 left-6 w-auto -translate-y-[44%] xs:top-[47%] md:top-1/2 md:right-auto md:left-[clamp(28px,5vw,72px)] md:w-[min(650px,58%)]">
+          <h1 className="m-0 font-brand-sans text-[clamp(48px,15vw,70px)] leading-[.94] font-bold tracking-[-.07em] text-white md:text-[clamp(50px,6.6vw,94px)]">
             Your business,
             <br />
-            <em>one scan away.</em>
+            <em className="not-italic text-[#c8ff63]">one scan away.</em>
           </h1>
-          <p>
+          <p className="my-6 max-w-[540px] text-base text-white/90 md:text-[clamp(16px,1.4vw,20px)]">
             Menus, products and services on one page. Let customers scan to
             browse, order or make a request.
           </p>
-          <div className="hero-showcase__actions">
-            <a className="hero-showcase__primary" href="/signup">
+          <div className="flex max-w-[220px] flex-col items-stretch gap-3.5 xs:max-w-none xs:flex-row xs:flex-wrap">
+            <a className="inline-flex min-h-12 items-center justify-between gap-2.5 rounded-full bg-[#c8ff3d] px-5 font-bold text-[#102e25] xs:justify-center" href="/signup">
               Create your page <span aria-hidden="true">↗</span>
             </a>
-            <a className="hero-showcase__secondary" href="/dashboard">
+            <a className="inline-flex min-h-12 items-center justify-between gap-2.5 rounded-full border border-white/70 px-5 font-bold text-white backdrop-blur-[6px] xs:justify-center" href="/dashboard">
               Try the demo <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
-        <div className="hero-showcase__business" aria-live="polite">
+        <div className="absolute right-6 bottom-5 grid text-right [text-shadow:0_2px_12px_rgba(0,0,0,.45)] md:right-[clamp(28px,5vw,68px)] md:bottom-[52px]" aria-live="polite">
           <span>{slide.category}</span>
-          <strong>{slide.name}</strong>
-          <small>Sample business</small>
+          <strong className="text-[clamp(22px,2.3vw,34px)]">{slide.name}</strong>
+          <small className="text-[13px]">Sample business</small>
         </div>
         <button
           type="button"
-          className="hero-showcase__pause"
+          className="absolute top-[18px] left-5 grid size-11 place-items-center rounded-full border border-white/55 bg-[#04201947] font-extrabold text-white backdrop-blur-[5px] md:top-6 md:left-7"
           onClick={() => setPaused((value) => !value)}
           aria-label={paused ? "Play hero slideshow" : "Pause hero slideshow"}
         >
           {paused ? "▶" : "Ⅱ"}
         </button>
-        <div className="hero-showcase__dots" aria-label="Business examples">
+        <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2" aria-label="Business examples">
           {HERO_SLIDES.map((item, index) => (
             <button
               type="button"
               key={item.name}
-              className={activeSlide === index ? "is-on" : ""}
+              className={`h-2 rounded-full border-0 p-0 transition-all ${activeSlide === index ? "w-[26px] bg-[#c8ff3d]" : "w-2 bg-white/50"}`}
               onClick={() => setActiveSlide(index)}
               aria-label={`Show ${item.category}`}
               aria-current={activeSlide === index ? "true" : undefined}
             />
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative isolate min-h-[780px] overflow-hidden bg-[#a9d8f3] pt-[112px] text-[#10213f] md:min-h-[820px] md:pt-[128px]">
+      <img
+        src={cloudSkyHeroImage}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 -z-20 size-full object-cover object-bottom"
+      />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-36 bg-gradient-to-b from-transparent to-white" />
+
+      <div className="page-wrap relative z-10 text-center">
+        <p className="mx-auto mb-4 w-fit rounded-full border border-white/70 bg-white/35 px-4 py-1.5 text-xs font-bold tracking-[.12em] uppercase backdrop-blur-md">
+          Built for businesses across Africa
+        </p>
+        <h1 className="mx-auto max-w-[1040px] font-brand-sans text-[clamp(38px,4.2vw,62px)] leading-[1.02] font-medium tracking-[-.05em]">
+          One scan connects customers
+          <span className="block font-brand-serif text-brand-green italic">to your whole business.</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-[650px] text-[clamp(15px,1.2vw,18px)] leading-relaxed text-[#25415c]">
+          Put your menu, products, rooms and services on one simple page. Customers scan to browse, order, request and pay.
+        </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <a href="/signup" className="rounded-xl bg-brand-green px-7 py-3.5 font-bold text-white shadow-[0_12px_30px_rgba(18,55,42,.22)] transition hover:-translate-y-0.5">
+            Create your page
+          </a>
+          <a href="/dashboard" className="rounded-xl border border-white/80 bg-white/85 px-7 py-3.5 font-bold text-[#10213f] shadow-sm backdrop-blur transition hover:-translate-y-0.5">
+            Try the demo
+          </a>
+        </div>
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 z-10 mx-auto h-[300px] max-w-[920px] md:h-[330px]">
+        <img
+          src={entrepreneurHeroImage}
+          alt="Business owner managing customer orders from her laptop"
+          className="absolute bottom-[-70px] left-1/2 w-[min(560px,105vw)] -translate-x-1/2 drop-shadow-[0_25px_35px_rgba(38,72,96,.24)] md:bottom-[-105px] md:w-[620px]"
+        />
+
+        <div className="absolute top-[72px] left-[2%] flex items-center gap-3 rounded-2xl border border-white/70 bg-white/75 px-4 py-3 text-left shadow-[0_16px_40px_rgba(37,81,112,.16)] backdrop-blur-xl sm:left-[8%] md:left-[2%]">
+          <span className="grid size-10 place-items-center rounded-full bg-brand-green text-white" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16v12H4zM7 7V5h10v2M8 12h8M8 15h5" /></svg>
+          </span>
+          <span className="grid"><small className="text-xs text-[#4d6578]">New QR order</small><b className="text-sm">Payment received</b></span>
+        </div>
+
+        <div className="absolute top-[145px] right-[2%] rotate-[6deg] rounded-2xl border border-white/60 bg-[linear-gradient(135deg,rgba(255,255,255,.88),rgba(200,255,99,.72))] px-5 py-4 text-left shadow-[0_18px_40px_rgba(37,81,112,.16)] backdrop-blur-lg sm:right-[8%] md:right-[3%]">
+          <b className="block text-2xl">24/7</b>
+          <span className="text-sm">Customers can scan</span>
+        </div>
+
+        <div className="absolute top-[190px] left-[3%] hidden -rotate-[5deg] items-center gap-3 rounded-2xl border border-white/70 bg-white/80 px-4 py-3 text-left shadow-[0_16px_40px_rgba(37,81,112,.15)] backdrop-blur-xl sm:flex md:left-[8%]">
+          <div className="grid size-10 place-items-center rounded-full bg-brand-tomato font-bold text-white">QR</div>
+          <span className="grid"><small className="text-xs text-[#4d6578]">One business page</small><b className="text-sm">No app needed</b></span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function QrPortalHero() {
+  const businessCards = [
+    { label: "Restaurants", name: "Pepper & Palm", image: restaurantHeroImage, position: "top-0 left-0 -rotate-3" },
+    { label: "Hotels", name: "Azure Palm", image: hotelHeroImage, position: "top-3 right-0 rotate-3" },
+    { label: "Retail", name: "Mode & Co.", image: retailHeroImage, position: "bottom-2 left-0 rotate-2" },
+    { label: "Cafés", name: "Sunday Coffee", image: cafeHeroImage, position: "right-0 bottom-0 -rotate-2" },
+  ];
+
+  return (
+    <section className="relative isolate overflow-hidden bg-brand-paper pt-32 text-brand-ink md:pt-40">
+      <div className="absolute -top-48 -right-48 -z-10 size-[620px] rounded-full bg-[#dcebd5] blur-3xl" />
+      <div className="absolute top-72 -left-40 -z-10 size-[420px] rounded-full bg-brand-saffron/20 blur-3xl" />
+
+      <div className="page-wrap grid min-h-[690px] items-center gap-14 pb-20 lg:grid-cols-[.9fr_1.1fr] lg:gap-10">
+        <div className="relative z-20 max-w-[620px]">
+          <p className="mb-5 flex w-fit items-center gap-2 rounded-full border border-brand-green/15 bg-white/80 px-4 py-2 text-xs font-bold tracking-[.1em] text-brand-green uppercase shadow-sm">
+            <span className="size-2 rounded-full bg-brand-tomato" /> One page. One QR code.
+          </p>
+          <h1 className="font-brand-sans text-[clamp(48px,6.2vw,88px)] leading-[.96] font-semibold tracking-[-.065em] text-brand-green">
+            Your whole business
+            <span className="block font-brand-serif font-medium text-brand-tomato italic">behind one scan.</span>
+          </h1>
+          <p className="mt-7 max-w-[570px] text-[clamp(17px,1.5vw,20px)] leading-relaxed text-brand-muted">
+            Give customers one place to browse, order, book, request and pay—without downloading an app.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="/signup" className="inline-flex min-h-13 items-center rounded-full bg-brand-green px-7 font-bold text-white shadow-[0_14px_30px_rgba(18,55,42,.2)] transition hover:-translate-y-1">
+              Create your QR page <span className="ml-3">↗</span>
+            </a>
+            <a href="#industries" className="inline-flex min-h-13 items-center rounded-full border border-brand-green/20 bg-white px-7 font-bold text-brand-green transition hover:-translate-y-1">
+              See business examples
+            </a>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-brand-muted">
+            <span>✓ No customer app</span><span>✓ Direct payments</span><span>✓ Works for any business</span>
+          </div>
+        </div>
+
+        <div className="relative mx-auto h-[520px] w-full max-w-[650px] sm:h-[590px]">
+          <svg className="pointer-events-none absolute inset-[8%] hidden size-[84%] text-brand-green/20 sm:block" viewBox="0 0 500 500" fill="none" aria-hidden="true">
+            <path d="M250 250C190 205 138 142 82 87M250 250c63-52 110-105 169-159M250 250c-64 55-112 113-168 167M250 250c62 46 112 104 166 164" stroke="currentColor" strokeWidth="2" strokeDasharray="7 10" />
+            <circle cx="250" cy="250" r="168" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 12" />
+          </svg>
+
+          <div className="absolute top-1/2 left-1/2 z-20 w-[230px] -translate-x-1/2 -translate-y-1/2 rotate-[-2deg] rounded-[30px] bg-brand-green p-4 shadow-[0_32px_70px_rgba(18,55,42,.28)] sm:w-[270px] sm:p-5">
+            <div className="rounded-[22px] bg-white p-4 text-center sm:p-5">
+              <div className="mx-auto size-[148px] rounded-2xl border-2 border-dashed border-brand-line bg-white p-3 sm:size-[174px]">
+                <FakeQR />
+              </div>
+              <p className="mt-4 font-brand-serif text-xl font-bold text-brand-green">Scan to open</p>
+              <p className="mt-1 text-xs text-brand-muted">Your business page</p>
+            </div>
+            <div className="flex items-center justify-between px-2 pt-4 text-xs font-bold text-white/90">
+              <span>ScanServe</span><span className="rounded-full bg-[#c8ff63] px-2.5 py-1 text-brand-green">No app</span>
+            </div>
+          </div>
+
+          {businessCards.map((card, index) => (
+            <article
+              key={card.label}
+              className={`absolute z-10 ${card.position} w-[154px] overflow-hidden rounded-2xl border border-white bg-white shadow-[0_18px_45px_rgba(18,55,42,.15)] transition hover:z-30 hover:rotate-0 hover:scale-105 sm:w-[190px] ${index > 1 ? "hidden sm:block" : "block"}`}
+            >
+              <img src={card.image} alt="" className="h-20 w-full object-cover sm:h-24" />
+              <div className="p-3">
+                <small className="font-bold text-brand-tomato">{card.label}</small>
+                <strong className="mt-0.5 block text-sm text-brand-green sm:text-base">{card.name}</strong>
+                <span className="mt-2 flex items-center justify-between text-[11px] text-brand-muted">QR page ready <b className="text-brand-green">●</b></span>
+              </div>
+            </article>
+          ))}
+
+          <div className="absolute top-[43%] left-1/2 z-30 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-brand-paper bg-brand-tomato text-xl text-white shadow-lg" aria-hidden="true">⌁</div>
+        </div>
+      </div>
+
+      <div className="border-y border-brand-green/10 bg-white/65 py-3 backdrop-blur">
+        <div className="page-wrap flex flex-wrap justify-center gap-x-8 gap-y-2 text-xs font-bold tracking-[.08em] text-brand-green/70 uppercase md:justify-between">
+          <span>Restaurants</span><span>Hotels</span><span>Retail</span><span>Cafés</span><span>Salons</span><span>Services</span>
         </div>
       </div>
     </section>
@@ -476,7 +622,7 @@ const INDUSTRIES = [
   { id:"services", label:"Service businesses", eyebrow:"Service businesses", title:"Salon services", name:"June Hair Studio", demo:"Service directory", image:retailHeroImage, text:"Show clients the services you offer. They can choose what they need and prepare an enquiry before discussing dates and availability.", action:"Review enquiry", items:[["Styling consultation","30 minutes"],["Braiding appointment","Protective styling"],["Colour consultation","By appointment"]] },
 ];
 
-function How() {
+function LegacyHow() {
   const [industryId, setIndustryId] = useState("services");
   const [selected, setSelected] = useState([]);
   const [customItems, setCustomItems] = useState({});
@@ -533,24 +679,153 @@ function How() {
   );
 }
 
+function How() {
+  const [industryId, setIndustryId] = useState("services");
+  const [selected, setSelected] = useState([]);
+  const [customItems, setCustomItems] = useState({});
+  const industry = INDUSTRIES.find((item) => item.id === industryId);
+  const listings = [...industry.items, ...(customItems[industryId] || [])];
+
+  const chooseIndustry = (id) => {
+    setIndustryId(id);
+    setSelected([]);
+  };
+
+  const toggleItem = (name) => {
+    setSelected((current) =>
+      current.includes(name)
+        ? current.filter((item) => item !== name)
+        : [...current, name],
+    );
+  };
+
+  const addListing = (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = form.get("item").trim();
+    const detail = form.get("detail").trim();
+    if (!name || !detail) return;
+    setCustomItems((current) => ({
+      ...current,
+      [industryId]: [...(current[industryId] || []), [name, detail]],
+    }));
+    event.currentTarget.reset();
+  };
+
+  return (
+    <section id="industries" className="bg-[#f7f8f4] pt-12 pb-20 text-[#102e25] md:pt-16 md:pb-28">
+      <div className="page-wrap">
+        <header className="mx-auto max-w-[780px] text-center">
+          <h2 className="font-brand-sans text-[clamp(40px,5vw,68px)] leading-none font-medium tracking-[-.06em]">
+            See it in <span className="font-brand-serif text-[#527a58] italic">your business.</span>
+          </h2>
+          <p className="mt-5 text-[17px] text-[#52645d]">Choose an industry to explore the page your customers would see.</p>
+        </header>
+
+        <div className="my-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a business type">
+          {INDUSTRIES.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              aria-pressed={industryId === item.id}
+              onClick={() => chooseIndustry(item.id)}
+              className={`min-h-11 rounded-full border px-[18px] font-bold transition ${industryId === item.id ? "border-brand-green bg-brand-green text-[#c8ff3d] shadow-lg" : "border-[#c8d5c3] bg-white text-brand-green hover:border-brand-green"}`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-[.72fr_1.28fr]">
+          <article className="relative min-h-[500px] overflow-hidden rounded-[28px] bg-[#dcd5e3]">
+            <img src={industry.image} alt={`${industry.name} business example`} className="absolute inset-0 size-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071e18]/85 via-transparent to-transparent" />
+            <div className="absolute right-0 bottom-0 left-0 p-7 text-white md:p-9">
+              <small className="font-bold tracking-[.1em] text-[#c8ff3d] uppercase">{industry.eyebrow}</small>
+              <h3 className="mt-2 font-brand-sans text-[clamp(30px,3vw,44px)] leading-none font-medium">{industry.name}</h3>
+              <p className="mt-3 max-w-[420px] text-sm text-white/80">One QR code gives customers direct access to everything this business offers.</p>
+            </div>
+          </article>
+
+          <article className="rounded-[28px] border border-[#c8d5e5] bg-white p-6 md:p-10">
+            <div className="grid items-start gap-8 xl:grid-cols-[.85fr_1.15fr]">
+              <div>
+                <small className="font-bold tracking-[.08em] text-brand-tomato uppercase">Customer experience</small>
+                <h3 className="mt-4 font-brand-sans text-[clamp(28px,2.8vw,40px)] leading-[1.05] font-medium tracking-[-.04em] xl:whitespace-nowrap">{industry.title}</h3>
+                <p className="mt-4 leading-relaxed text-[#52645d]">{industry.text}</p>
+                <a href="/signup" className="mt-7 inline-flex border-b border-current pb-1 font-bold text-brand-green">Open customer demo ↗</a>
+
+                <details className="mt-7 rounded-2xl bg-[#f3f6f2] p-4">
+                  <summary className="cursor-pointer font-bold">Add your own listing</summary>
+                  <form onSubmit={addListing} className="mt-4 grid gap-3">
+                    <label className="grid gap-1 text-xs font-bold text-[#52645d]">Product or service<input required maxLength="80" placeholder="e.g. Airport transfer" name="item" className="h-10 rounded-lg border border-[#c8d5c3] bg-white px-3 font-normal text-brand-ink" /></label>
+                    <label className="grid gap-1 text-xs font-bold text-[#52645d]">Details<input required maxLength="100" placeholder="e.g. 30 minutes or ₦5,000" name="detail" className="h-10 rounded-lg border border-[#c8d5c3] bg-white px-3 font-normal text-brand-ink" /></label>
+                    <button type="submit" className="min-h-10 rounded-lg bg-brand-green font-bold text-white">Add to preview</button>
+                  </form>
+                </details>
+              </div>
+
+              <div className="relative overflow-hidden rounded-[24px] bg-[#e9f3ff] p-5 md:p-7">
+                <div className="pointer-events-none absolute inset-x-0 bottom-[-160px] mx-auto size-[430px] rounded-full border-[42px] border-white/60 shadow-[0_0_0_35px_rgba(255,255,255,.28),0_0_0_75px_rgba(255,255,255,.18)]" />
+                <div className="relative mx-auto max-w-[330px] overflow-hidden rounded-[24px] border-[5px] border-brand-green bg-white shadow-[0_22px_45px_rgba(18,55,42,.18)]">
+                  <div className="flex h-28 flex-col justify-end bg-cover bg-center p-4 text-white" style={{ backgroundImage: `linear-gradient(0deg,rgba(8,29,22,.9),transparent),url(${industry.image})` }}>
+                    <small>Demo · {industry.demo}</small><strong className="text-xl">{industry.name}</strong>
+                  </div>
+                  <div className="p-4">
+                    <h4 className="font-brand-sans text-lg font-bold">{industry.title}</h4>
+                    {listings.map(([name, detail]) => (
+                      <div className="flex items-center gap-2 border-b border-[#dce4da] py-2" key={name}>
+                        <div className="grid flex-1"><b className="text-sm">{name}</b><small className="text-xs text-[#60716a]">{detail}</small></div>
+                        <button type="button" onClick={() => toggleItem(name)} aria-label={`${selected.includes(name) ? "Remove" : "Select"} ${name}`} className={`grid size-9 place-items-center rounded-full border-0 text-lg ${selected.includes(name) ? "bg-[#c8ff3d]" : "bg-[#e6f0e3]"}`}>{selected.includes(name) ? "✓" : "+"}</button>
+                      </div>
+                    ))}
+                    <button className="mt-3 flex w-full justify-between rounded-lg bg-brand-green p-3 text-xs font-bold text-white">{industry.action}<span>{selected.length} selected</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div className="mt-5 grid gap-5 md:grid-cols-[1.25fr_.75fr]">
+          <article className="relative min-h-[300px] overflow-hidden rounded-[28px] bg-brand-green p-7 text-white md:p-10">
+            <p className="text-xs font-bold tracking-[.1em] text-brand-saffron uppercase">One QR, every touchpoint</p>
+            <h3 className="mt-3 max-w-[550px] font-brand-sans text-[clamp(30px,4vw,48px)] leading-[1.05] font-medium">Put your business wherever customers already are.</h3>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {["Tables", "Rooms", "Packaging", "Shop windows", "Receipts"].map((place) => <span key={place} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-bold">{place}</span>)}
+            </div>
+            <div className="absolute -right-12 -bottom-20 size-64 rounded-full border-[34px] border-[#c8ff3d]/60" />
+          </article>
+          <article className="relative min-h-[300px] overflow-hidden rounded-[28px] bg-brand-tomato p-7 text-white md:p-10">
+            <p className="text-xs font-bold tracking-[.1em] uppercase">Your business stays in control</p>
+            <div className="mt-8 grid gap-3">
+              {["Direct payments", "Live requests", "Customer tracking"].map((feature, index) => <div key={feature} className="flex items-center justify-between rounded-xl bg-white px-4 py-3 font-bold text-brand-ink shadow-lg"><span>{feature}</span><b className="text-brand-tomato">0{index + 1}</b></div>)}
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 
 
 /* ---------- Numbers band ---------- */
 function Band() {
   return (
-    <section className="band">
-      <div className="wrap band__grid">
+    <section className="bg-brand-tomato py-8 text-white md:py-10">
+      <div className="page-wrap grid grid-cols-1 gap-6 text-center lg:grid-cols-3">
         <div>
-          <b>0</b>
-          <span>apps for customers to download</span>
+          <b className="block font-brand-serif text-[clamp(44px,6vw,72px)] leading-none">0</b>
+          <span className="font-medium opacity-90">apps for customers to download</span>
         </div>
         <div>
-          <b>1</b>
-          <span>scan to reach your business page</span>
+          <b className="block font-brand-serif text-[clamp(44px,6vw,72px)] leading-none">1</b>
+          <span className="font-medium opacity-90">scan to reach your business page</span>
         </div>
         <div>
-          <b>100%</b>
-          <span>of payments go to your business</span>
+          <b className="block font-brand-serif text-[clamp(44px,6vw,72px)] leading-none">100%</b>
+          <span className="font-medium opacity-90">of payments go to your business</span>
         </div>
       </div>
     </section>
@@ -678,7 +953,7 @@ function Pricing() {
 function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <section className="section" id="faq">
+    <section className="pt-10 pb-[72px] md:pt-12" id="faq">
       <div className="wrap faq">
         <div>
           <p className="kicker">FAQ</p>
@@ -687,7 +962,7 @@ function Faq() {
         <div className="faq__list">
           {FAQ.map((item, i) => (
             <div className={`qa ${open === i ? "is-open" : ""}`} key={item.q}>
-              <button onClick={() => setOpen(open === i ? -1 : i)}>
+              <button className="text-brand-ink" onClick={() => setOpen(open === i ? -1 : i)}>
                 {item.q} <span>{open === i ? "–" : "+"}</span>
               </button>
               {open === i && <p>{item.a}</p>}
@@ -701,11 +976,11 @@ function Faq() {
 
 function Cta() {
   return (
-    <section className="wrap">
-      <div className="cta">
-        <h2>Put your business one scan away.</h2>
-        <p>Give customers a direct way to find you, order or make a request.</p>
-        <a href="/signup" className="btn btn--tomato btn--lg">
+    <section className="page-wrap">
+      <div className="relative mb-20 overflow-hidden rounded-[36px] bg-brand-green px-6 py-20 text-center text-white before:absolute before:-top-40 before:-right-24 before:size-[380px] before:rounded-full before:bg-brand-saffron/15">
+        <h2 className="relative text-[clamp(34px,5vw,58px)]">Put your business one scan away.</h2>
+        <p className="relative my-3.5 mb-8 text-lg text-[#bcd3c8]">Give customers a direct way to find you, order or make a request.</p>
+        <a href="/signup" className="relative inline-flex items-center justify-center rounded-full bg-brand-tomato px-[34px] py-[18px] text-[17px] font-bold text-white shadow-[0_10px_24px_rgba(232,85,45,.3)] transition hover:-translate-y-0.5">
           Get your business page
         </a>
       </div>
@@ -751,19 +1026,19 @@ function ChatIcon() {
 
 function Support() {
   return (
-    <section className="wrap" aria-labelledby="support-title">
-      <div className="support">
-        <div className="support__copy">
-          <p className="kicker">Setup and support</p>
-          <h3 id="support-title">Need a hand getting set up?</h3>
-          <p>
+    <section className="page-wrap" aria-labelledby="support-title">
+      <div className="mb-[90px] flex flex-col items-start justify-between gap-8 rounded-[28px] border border-[#f3d3c3] bg-[#fbe9df] px-[26px] py-8 lg:flex-row lg:items-center lg:px-11 lg:py-10">
+        <div className="max-w-[520px]">
+          <p className="mb-3.5 text-[13px] font-bold tracking-[.12em] text-brand-tomato uppercase">Setup and support</p>
+          <h3 className="mb-2.5 text-[clamp(26px,3vw,34px)] leading-[1.1]" id="support-title">Need a hand getting set up?</h3>
+          <p className="text-[17px] text-brand-muted">
             Talk to a real person about adding your items or services, creating
             your QR codes, taking payments, or anything that isn't working.
           </p>
         </div>
-        <div className="support__actions">
+        <div className="flex w-full flex-wrap gap-3 lg:w-auto">
           <a
-            className="support__btn support__btn--call"
+            className="flex w-full items-center gap-3.5 rounded-[18px] bg-brand-green px-[18px] py-4 text-white shadow-[0_12px_26px_rgba(18,55,42,.25)] transition hover:-translate-y-0.5 lg:w-auto lg:px-6"
             href={`tel:${digits(SUPPORT_PHONE)}`}
           >
             <PhoneIcon />
@@ -773,7 +1048,7 @@ function Support() {
             </span>
           </a>
           <a
-            className="support__btn support__btn--chat"
+            className="flex w-full items-center gap-3.5 rounded-[18px] border border-brand-line bg-white px-[18px] py-4 text-brand-ink transition hover:-translate-y-0.5 lg:w-auto lg:px-6 [&>svg]:text-[#1f9d55]"
             href={`https://wa.me/${digits(SUPPORT_WHATSAPP).replace("+", "")}`}
             target="_blank"
             rel="noreferrer"
@@ -792,25 +1067,25 @@ function Support() {
 
 function Footer() {
   return (
-    <footer className="footer">
-      <div className="wrap footer__top">
-        <div className="footer__brand">
-          <a href="#" className="logo">
-            <span className="logo__dot" /> {BRAND}
+    <footer className="bg-brand-green pt-[72px] text-white">
+      <div className="page-wrap grid grid-cols-2 gap-x-5 gap-y-[30px] pb-14 md:grid-cols-3 md:gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="col-span-full lg:col-span-1">
+          <a href="#" className="inline-flex items-center gap-2.5 font-brand-serif text-[21px] font-extrabold text-white">
+            <span className="inline-block size-[18px] rounded-[50%_50%_50%_4px] bg-brand-tomato" /> {BRAND}
           </a>
-          <p>
+          <p className="mt-4 max-w-[300px] text-[15px] text-[#bcd3c8]">
             One QR code takes customers straight to your business to order, book
             and pay. No app to download.
           </p>
         </div>
 
         {FOOTER_COLS.map((col) => (
-          <nav className="footer__col" key={col.title} aria-label={col.title}>
-            <h4>{col.title}</h4>
-            <ul>
+          <nav key={col.title} aria-label={col.title}>
+            <h4 className="mb-[18px] font-brand-sans text-xs font-bold tracking-[.12em] text-brand-saffron uppercase">{col.title}</h4>
+            <ul className="grid gap-3">
               {col.links.map(([label, href]) => (
                 <li key={label}>
-                  <a href={href}>{label}</a>
+                  <a className="text-[15px] text-[#e9efe9] transition hover:text-brand-saffron" href={href}>{label}</a>
                 </li>
               ))}
             </ul>
@@ -818,11 +1093,11 @@ function Footer() {
         ))}
       </div>
 
-      <div className="wrap footer__bottom">
-        <small>
+      <div className="page-wrap flex flex-wrap justify-between gap-4 border-t border-white/15 py-6">
+        <small className="text-[#9fbdae]">
           © {new Date().getFullYear()} {BRAND}. All rights reserved.
         </small>
-        <small>Scan. Order. Done.</small>
+        <small className="text-[#9fbdae]">Scan. Order. Done.</small>
       </div>
     </footer>
   );
