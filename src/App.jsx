@@ -5,6 +5,8 @@ import hotelHeroImage from "./assets/hero/hotel.jpg";
 import retailHeroImage from "./assets/hero/retail.jpg";
 import entrepreneurHeroImage from "./assets/hero/entrepreneur-hero.png";
 import cloudSkyHeroImage from "./assets/hero/cloud-sky-hero.png";
+import handbagImage from "./assets/products/leather-handbag.jpg";
+import headphonesImage from "./assets/products/wireless-headphones.jpg";
 
 const BRAND = "ScanServe";
 // Replace these example contact numbers with confirmed support numbers.
@@ -353,7 +355,7 @@ function Phone({ screen = 1 }) {
 function Nav() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="absolute inset-x-0 top-0 z-50 px-4">
+    <header className="home-nav absolute inset-x-0 top-0 z-50 px-4">
       <nav className="relative mx-auto mt-5 flex max-w-[1150px] items-center justify-between gap-5 rounded-full border border-white/60 bg-white/45 py-2 pr-2 pl-6 shadow-[0_10px_35px_rgba(32,90,128,.10)] backdrop-blur-xl">
         <a href="#" className="inline-flex items-center gap-2.5 font-brand-serif text-[21px] font-extrabold">
           <span className="inline-block size-[18px] rounded-[50%_50%_50%_4px] bg-brand-tomato" /> {BRAND}
@@ -787,27 +789,85 @@ function How() {
           </article>
         </div>
 
-        <div className="mt-5 grid gap-5 md:grid-cols-[1.25fr_.75fr]">
-          <article className="relative min-h-[300px] overflow-hidden rounded-[28px] bg-brand-green p-7 text-white md:p-10">
-            <p className="text-xs font-bold tracking-[.1em] text-brand-saffron uppercase">One QR, every touchpoint</p>
-            <h3 className="mt-3 max-w-[550px] font-brand-sans text-[clamp(30px,4vw,48px)] leading-[1.05] font-medium">Put your business wherever customers already are.</h3>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {["Tables", "Rooms", "Packaging", "Shop windows", "Receipts"].map((place) => <span key={place} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-bold">{place}</span>)}
-            </div>
-            <div className="absolute -right-12 -bottom-20 size-64 rounded-full border-[34px] border-[#c8ff3d]/60" />
-          </article>
-          <article className="relative min-h-[300px] overflow-hidden rounded-[28px] bg-brand-tomato p-7 text-white md:p-10">
-            <p className="text-xs font-bold tracking-[.1em] uppercase">Your business stays in control</p>
-            <div className="mt-8 grid gap-3">
-              {["Direct payments", "Live requests", "Customer tracking"].map((feature, index) => <div key={feature} className="flex items-center justify-between rounded-xl bg-white px-4 py-3 font-bold text-brand-ink shadow-lg"><span>{feature}</span><b className="text-brand-tomato">0{index + 1}</b></div>)}
-            </div>
-          </article>
-        </div>
       </div>
     </section>
   );
 }
 
+const BUSINESSES = [
+  {
+    title: "Clothing brands",
+    text: "Showcase new drops, take orders from every channel and keep stock in sync.",
+    image: retailHeroImage,
+  },
+  {
+    title: "Furniture Stores",
+    text: "Share your catalogue, accept part payments and track every delivery.",
+    image: hotelHeroImage,
+  },
+  {
+    title: "Electronics & Phone stores",
+    text: "Manage high-value inventory, invoices and warranties in one place.",
+    image: headphonesImage,
+  },
+  {
+    title: "Beauty & Crafts",
+    text: "Turn your followers into repeat buyers with a storefront and loyalty offers.",
+    image: handbagImage,
+  },
+];
+
+function BusinessCard({ item, hidden = false }) {
+  return (
+    <li
+      aria-hidden={hidden || undefined}
+      className="business-marquee__card"
+    >
+      <img src={item.image} alt="" loading="lazy" />
+      <div className="business-marquee__caption">
+        <h3>{item.title}</h3>
+        <p>{item.text}</p>
+      </div>
+    </li>
+  );
+}
+
+function BusinessMarquee() {
+  return (
+    <section className="business-marquee-section pt-16 pb-16 md:pt-24 md:pb-24">
+      <div className="page-wrap grid gap-6 md:grid-cols-2 md:items-end md:gap-16">
+        <div>
+          <p className="text-xs text-brand-muted md:text-sm">ScanServe for businesses</p>
+          <h2 className="mt-3 font-brand-sans text-3xl leading-tight text-brand-ink md:text-[40px] md:leading-[1.3]">
+            Built to serve entrepreneurs, however they operate
+          </h2>
+        </div>
+        <p className="max-w-md text-sm leading-relaxed text-neutral-700 md:ml-auto md:pb-3">
+          Stop wasting time and money on multiple subscriptions. Instead of
+          juggling inventory software, payment apps, and accounting tools,
+          you&apos;ll manage everything from one intelligent dashboard, reducing
+          errors and increasing efficiency.
+        </p>
+      </div>
+
+      <div
+        className="business-marquee__viewport group mt-12 md:mt-16"
+        role="region"
+        aria-label="Business examples"
+        tabIndex={0}
+      >
+        <ul className="business-marquee__track">
+          {BUSINESSES.map((item) => (
+            <BusinessCard key={item.title} item={item} />
+          ))}
+          {BUSINESSES.map((item) => (
+            <BusinessCard key={`${item.title}-duplicate`} item={item} hidden />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
 
 /* ---------- Numbers band ---------- */
@@ -1111,6 +1171,7 @@ export default function App() {
         <Hero />
        
         <How />
+        <BusinessMarquee />
       
         <Band />
         <Pricing />

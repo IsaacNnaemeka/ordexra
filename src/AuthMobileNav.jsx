@@ -9,7 +9,10 @@ export default function AuthMobileNav() {
         <a href="/" className="logo">
           <span className="logo__dot" /> ScanServe
         </a>
-        <div className={`nav__links ${open ? "is-open" : ""}`}>
+        <div
+          id="auth-mobile-nav-links"
+          className={`nav__links ${open ? "is-open" : ""}`}
+        >
           <a href="/#how" onClick={() => setOpen(false)}>
             How it works
           </a>
@@ -32,8 +35,9 @@ export default function AuthMobileNav() {
         <button
           type="button"
           className="burger"
-          aria-label="Menu"
+          aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="auth-mobile-nav-links"
           onClick={() => setOpen((value) => !value)}
         >
           ☰

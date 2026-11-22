@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import AuthMobileNav from "./AuthMobileNav.jsx";
+import signupImage from "./assets/hero/signup-people.png";
 
 const BUSINESS_TYPES = [
   { label: "Food and drink", icon: "food" },
@@ -77,64 +78,12 @@ function Signup() {
     <>
       <AuthMobileNav />
       <div className="su">
-        <aside className="su-side">
-          <a className="su-logo" href="/" aria-label="ScanServe home">
-            <span className="su-dot" /> ScanServe
-          </a>
-          <div className="su-side__body">
-            <p className="su-kicker">A simpler way to serve customers</p>
-            <h2>One scan brings your business closer.</h2>
-            <ol className="su-steps" aria-label="Signup steps">
-              {STEPS.map((label, index) => (
-                <li
-                  key={label}
-                  className={
-                    index === step
-                      ? "is-now"
-                      : index < step || complete
-                        ? "is-done"
-                        : ""
-                  }
-                  aria-current={
-                    index === step && !complete ? "step" : undefined
-                  }
-                >
-                  <span className="su-steps__dot">
-                    {index < step || complete ? "✓" : index + 1}
-                  </span>
-                  <span>
-                    <b>{label}</b>
-                    <small>
-                      {index === 0 && "Tell us what kind of business you run."}
-                      {index === 1 && "Add the details for your page."}
-                      {index === 2 && "Check the preview before you finish."}
-                    </small>
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <ul className="su-perks">
-              <li>
-                <i>✓</i>
-                <span>Your page opens in a phone browser.</span>
-              </li>
-              <li>
-                <i>✓</i>
-                <span>Customers do not need an app or account.</span>
-              </li>
-              <li>
-                <i>✓</i>
-                <span>
-                  Payments go directly to you via Paystack, Monnify, or your
-                  preferred payment service.
-                </span>
-              </li>
-            </ul>
-          </div>
-          <div className="su-side__foot">
-            <a href="/">Back to ScanServe</a>
-            <span>© {new Date().getFullYear()} ScanServe</span>
-          </div>
+        <aside className="su-side su-side--image">
+          <img
+            className="su-side__image"
+            src={signupImage}
+            alt="Two friends smiling as they look at their phones outdoors"
+          />
         </aside>
 
         <main className="su-main">

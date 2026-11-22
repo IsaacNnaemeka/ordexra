@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import AuthMobileNav from "./AuthMobileNav.jsx";
+import loginImage from "./assets/hero/login-people.png";
 
 function Login() {
   const [identifier, setIdentifier] = useState("");
@@ -13,32 +14,12 @@ function Login() {
     <>
       <AuthMobileNav />
       <div className="su">
-        <aside className="su-side">
-          <a className="su-logo" href="/" aria-label="ScanServe home">
-            <span className="su-dot" /> ScanServe
-          </a>
-          <div className="su-side__body">
-            <p className="su-kicker">Welcome back</p>
-            <h2>Your business is just a sign-in away.</h2>
-            <ul className="su-perks">
-              <li>
-                <i>✓</i>
-                <span>Manage your business page and QR code.</span>
-              </li>
-              <li>
-                <i>✓</i>
-                <span>Keep orders and customer requests in view.</span>
-              </li>
-              <li>
-                <i>✓</i>
-                <span>Sign in with your email or staff ID.</span>
-              </li>
-            </ul>
-          </div>
-          <div className="su-side__foot">
-            <a href="/">Back to ScanServe</a>
-            <span>© {new Date().getFullYear()} ScanServe</span>
-          </div>
+        <aside className="su-side su-side--image">
+          <img
+            className="su-side__image"
+            src={loginImage}
+            alt="Two friends smiling as they use their phones outdoors"
+          />
         </aside>
 
         <main className="su-main">
