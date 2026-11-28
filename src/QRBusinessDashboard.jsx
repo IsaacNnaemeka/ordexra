@@ -1,33 +1,218 @@
-import React,{useState} from "react";
+import React,{useEffect,useState} from "react";
 import {QRCodeSVG} from "qrcode.react";
 import {Icon} from "./Icons";
-import headphones from "./assets/products/wireless-headphones.jpg";
-import handbag from "./assets/products/leather-handbag.jpg";
-import shoes from "./assets/products/running-shoes.jpg";
-import watch from "./assets/products/smart-watch.jpg";
-import jollof from "./assets/menu/jollof-rice.jpg";
-import chicken from "./assets/menu/grilled-chicken.jpg";
-import chapman from "./assets/menu/chapman.jpg";
-import zobo from "./assets/menu/zobo.jpg";
+import {
+  getBusinessRecord,
+  makeCustomerUrl,
+  saveBusiness,
+  subscribeToBusiness,
+  updateMenuItem,
+  updateOrderStatus,
+} from "./customer/customerData";
+import { QR_DASHBOARD_DATA as DATA } from "./customer/demoData";
 import "./BusinessDashboard.css";
 
 const COLS=[["new","New"],["preparing","In progress"],["ready","Ready"],["done","Done"]];
 const NEXT={new:"preparing",preparing:"ready",ready:"done"};
 const ACTION={new:"Accept",preparing:"Mark ready",ready:"Complete"};
 const money=n=>`₦${n.toLocaleString("en-NG")}`;
-const DATA={
- hotel:{name:"Azure Palm Hotel",initials:"AP",stations:["Front desk","Kitchen","Housekeeping","Concierge"],nav:[["orders","Live requests","orders"],["catalogue","Services & food","catalogue"],["rooms","Rooms","team"],["qr","Room QR codes","qr"],["payments","Payments","payments"],["reports","Reports","reports"],["team","Team","team"],["settings","Settings","settings"]],orders:[{id:3108,loc:"Room 204 QR",items:["Fresh towels","Room cleaning"],station:"Housekeeping",pay:"paid",method:"Included",status:"new",total:0},{id:3107,loc:"Room 101 QR",items:["1× Jollof rice","1× Chapman"],station:"Kitchen",pay:"paid",method:"Paystack",status:"preparing",total:7000},{id:3106,loc:"Room 305 QR",items:["Airport pickup"],station:"Concierge",pay:"unpaid",method:"Room bill",status:"ready",total:15000},{id:3105,loc:"Poolside QR",items:["2× Zobo"],station:"Kitchen",pay:"paid",method:"Card",status:"done",total:3000}],items:[["Jollof rice","Food",4500,jollof],["Grilled chicken","Food",6500,chicken],["Chapman","Drinks",2500,chapman],["Zobo","Drinks",1500,zobo],["Laundry service","Hotel service",5000,null],["Airport pickup","Hotel service",15000,null]],codes:["Room 101","Room 204","Room 305","Reception","Poolside"]},
- retail:{name:"Mode & Co.",initials:"MC",stations:["Online","Shop floor","Packing","Dispatch"],nav:[["orders","Live orders","orders"],["catalogue","Products","catalogue"],["inventory","Inventory","reports"],["qr","Shop QR codes","qr"],["payments","Payments","payments"],["reports","Reports","reports"],["team","Team","team"],["settings","Settings","settings"]],orders:[{id:2048,loc:"Website QR",items:["1× AirBeat Headphones","1× Pulse Watch"],station:"Packing",pay:"paid",method:"Paystack",status:"new",total:103500},{id:2047,loc:"Shoes shelf QR",items:["1× Trailform Runners"],station:"Shop floor",pay:"unpaid",method:"Pay in store",status:"preparing",total:39500},{id:2046,loc:"Instagram QR",items:["1× Sienna Leather Bag"],station:"Dispatch",pay:"paid",method:"Monnify",status:"ready",total:62000},{id:2045,loc:"Counter QR",items:["1× Pulse Watch"],station:"Shop floor",pay:"paid",method:"POS",status:"done",total:55000}],items:[["AirBeat Pro Headphones","Electronics",48500,headphones,18],["Sienna Leather Bag","Accessories",62000,handbag,4],["Trailform Runners","Footwear",39500,shoes,27],["Pulse Mini Watch","Electronics",55000,watch,2]],codes:["Main store","Checkout counter","Headphones shelf","Footwear display","Instagram shop"]}
-};
 function Toggle({on,onChange,label}){return <button type="button" role="switch" aria-checked={on} aria-label={label} className={`bd-toggle${on?" is-on":""}`} onClick={()=>onChange(!on)}><i/></button>}
 function Board({orders,setOrders,cfg}){const [station,setStation]=useState("All"),[active,setActive]=useState("new");const filtered=orders.filter(o=>station==="All"||o.station===station);const patch=(id,p)=>setOrders(c=>c.map(o=>o.id===id?{...o,...p}:o));return <><div className="bd-toolbar"><div className="bd-chips">{["All",...cfg.stations].map(s=><button key={s} className={`bd-chip${station===s?" is-on":""}`} onClick={()=>setStation(s)}>{s}</button>)}</div><button className="bd-ghost"><Icon name="bell" size={16}/>Sound on</button></div><Explainer><b>Requests arrive from your QR codes</b><span>Each request shows where the customer scanned, so it reaches the right team.</span></Explainer><div className="bd-status-tabs">{COLS.map(([k,l])=><button key={k} className={`bd-status-tab status-${k}${active===k?" is-on":""}`} onClick={()=>setActive(k)}><span>{l}</span><b>{filtered.filter(o=>o.status===k).length}</b></button>)}</div><div className="bd-board">{COLS.map(([k,l])=><section key={k} className={`bd-column status-${k}${active===k?" is-mobile-active":""}`}><h3><span className="bd-status-heading"><i/>{l}</span><span className="bd-count">{filtered.filter(o=>o.status===k).length}</span></h3>{filtered.filter(o=>o.status===k).map(o=><article key={o.id} className={`bd-order${k==="new"?" is-fresh":""}`}><header><b>#{o.id}</b><span className="bd-location"><Icon name="qr" size={14}/>{o.loc}</span></header><ul>{o.items.map(x=><li key={x}>{x}</li>)}</ul><footer><span className={`bd-pill ${o.pay}`}>{o.pay==="paid"?`Paid · ${o.method}`:`Unpaid · ${o.method}`}</span><span>{o.station}</span></footer>{NEXT[k]&&<div className="bd-order-actions"><button className="bd-button" onClick={()=>patch(o.id,{status:NEXT[k]})}>{ACTION[k]}</button>{o.pay==="unpaid"&&<button className="bd-ghost" onClick={()=>patch(o.id,{pay:"paid"})}>Mark paid</button>}</div>}</article>)}</section>)}</div></>}
 function Explainer({children}){return <div className="bd-qr-explainer"><Icon name="qr" size={28}/><div>{children}</div></div>}
 function Catalogue({items,setItems,type}){const change=(i,p)=>setItems(c=>c.map((x,n)=>n===i?{...x,...p}:x));return <><div className="bd-toolbar"><p className="bd-muted-copy">Customers see these after scanning a QR code.</p><label className="bd-button">Import from photo<input hidden type="file" accept="image/*"/></label></div><div className="bd-list">{items.map((x,i)=><div key={x.name} className={`bd-item${x.sold?" is-sold":""}`}><div className="bd-product-icon">{x.image?<img src={x.image} alt=""/>:<Icon name={type==="hotel"?"bell":"catalogue"}/>}</div><div className="bd-grow"><b>{x.name}</b><small>{x.cat}{x.stock!=null?` · ${x.stock} in stock`:" · Available on guest page"}</small><label className="bd-price-label">Price<input className="bd-price" type="number" value={x.price} onChange={e=>change(i,{price:+e.target.value})}/></label></div><label className="bd-switch-row">{x.sold?"Unavailable":"Available"}<Toggle on={!x.sold} onChange={v=>change(i,{sold:!v})} label={x.name}/></label></div>)}</div></>}
-function Codes({codes,setCodes,type}){const [label,setLabel]=useState("");const add=()=>{if(label.trim()){setCodes(c=>[...c,label.trim()]);setLabel("")}};return <><Explainer><b>{type==="hotel"?"A QR code for every room and guest area":"QR codes for stores, shelves and campaigns"}</b><span>{type==="hotel"?"Guests scan to order food, request services, pay and track progress.":"Customers scan to browse products, order, pay and track fulfilment."}</span></Explainer><div className="bd-toolbar"><div className="bd-toolbar-row"><input value={label} onChange={e=>setLabel(e.target.value)} placeholder={type==="hotel"?"Room or area":"Store, shelf or campaign"}/><button className="bd-button" onClick={add}>Create code</button></div><button className="bd-ghost" onClick={()=>print()}>Print QR codes</button></div><div className="bd-qr-grid">{codes.map(c=><figure key={c}><QRCodeSVG value={`https://scanserve.app/${type}/demo?source=${encodeURIComponent(c)}`} size={140}/><figcaption>{c}</figcaption><small>Scan to {type==="hotel"?"request or order":"browse and order"}</small><button className="bd-remove" onClick={()=>setCodes(x=>x.filter(y=>y!==c))}>Remove</button></figure>)}</div></>}
-function Rooms(){return <div className="bd-type-grid">{[["101","Occupied"],["102","Vacant"],["204","Cleaning"],["305","Occupied"],["306","Maintenance"],["401","Vacant"]].map(r=><article className="bd-card" key={r[0]}><small>Room</small><strong>{r[0]}</strong><b>{r[1]}</b><QRCodeSVG value={`https://scanserve.app/hotel/demo?source=Room-${r[0]}`} size={72}/></article>)}</div>}
+function Codes({ codes, setCodes, type, slug }) {
+  const [label, setLabel] = useState("");
+  const add = () => {
+    if (label.trim()) {
+      setCodes((current) => [...current, label.trim()]);
+      setLabel("");
+    }
+  };
+  return (
+    <>
+      <Explainer>
+        <b>{type === "hotel" ? "A QR code for every room and guest area" : "QR codes for stores, shelves and campaigns"}</b>
+        <span>{type === "hotel" ? "Guests scan to order food, request services, pay and track progress." : "Customers scan to browse products, order, pay and track fulfilment."}</span>
+      </Explainer>
+      <div className="bd-toolbar">
+        <div className="bd-toolbar-row">
+          <input
+            value={label}
+            onChange={(event) => setLabel(event.target.value)}
+            placeholder={type === "hotel" ? "Room or area" : "Store, shelf or campaign"}
+          />
+          <button type="button" className="bd-button" onClick={add}>Create code</button>
+        </div>
+        <button type="button" className="bd-ghost" onClick={() => print()}>Print QR codes</button>
+      </div>
+      <div className="bd-qr-grid">
+        {codes.map((code) => (
+          <figure key={code}>
+            <QRCodeSVG value={makeCustomerUrl(slug, code, type)} size={140} />
+            <figcaption>{code}</figcaption>
+            <small>Scan to {type === "hotel" ? "request or order" : "browse and order"}</small>
+            <div className="bd-order-actions"><button type="button" className="bd-ghost" onClick={(event)=>downloadQr(event.currentTarget.closest("figure"),code)}>Download PNG</button><a className="bd-button" href={makeCustomerUrl(slug,code,type)} target="_blank" rel="noreferrer">Simulate scan</a></div>
+            <button type="button" className="bd-remove" onClick={() => setCodes((current) => current.filter((item) => item !== code))}>Remove</button>
+          </figure>
+        ))}
+      </div>
+    </>
+  );
+}
+function downloadQr(figure,label){const svg=figure?.querySelector("svg");if(!svg)return;const source=new XMLSerializer().serializeToString(svg),image=new Image();image.onload=()=>{const canvas=document.createElement("canvas");canvas.width=600;canvas.height=600;const context=canvas.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,600,600);context.drawImage(image,30,30,540,540);const link=document.createElement("a");link.download=`${label.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-qr.png`;link.href=canvas.toDataURL("image/png");link.click();};image.src=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;}
+function Rooms({ slug }) {
+  return (
+    <div className="bd-type-grid">
+      {[["101", "Occupied"], ["102", "Vacant"], ["204", "Cleaning"], ["305", "Occupied"], ["306", "Maintenance"], ["401", "Vacant"]].map(([room, status]) => (
+        <article className="bd-card" key={room}>
+          <small>Room</small>
+          <strong>{room}</strong>
+          <b>{status}</b>
+          <QRCodeSVG value={makeCustomerUrl(slug, `Room ${room}`, "hotel")} size={72} />
+        </article>
+      ))}
+    </div>
+  );
+}
 function Inventory({items}){return <div className="bd-list">{items.map(x=><div className="bd-item" key={x.name}><div className="bd-product-icon"><img src={x.image} alt=""/></div><div className="bd-grow"><b>{x.name}</b><small>{x.cat} · QR catalogue active</small></div><b className={x.stock<5?"bd-stock-low":""}>{x.stock} units</b></div>)}</div>}
 function Payments({orders,setOrders}){return <><div className="bd-cards-two"><div className="bd-card"><b>Paystack</b><small>Connected to QR checkout</small><button className="bd-ghost">Manage</button></div><div className="bd-card"><b>Offline payments</b><small>Record cash, POS and room-bill payments.</small><button className="bd-button">Configure</button></div></div><div className="bd-list">{orders.map(o=><div className="bd-item" key={o.id}><div className="bd-grow"><b>#{o.id} · {o.loc}</b><small>{o.method}</small></div><b>{money(o.total)}</b>{o.pay==="paid"?<span className="bd-pill paid">Paid</span>:<button className="bd-button" onClick={()=>setOrders(c=>c.map(x=>x.id===o.id?{...x,pay:"paid"}:x))}>Mark paid</button>}</div>)}</div></>}
 function Reports({orders,type}){const sales=orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0);return <><div className="bd-cards-three"><div className="bd-card"><small>QR requests</small><strong>{orders.length}</strong></div><div className="bd-card"><small>QR revenue</small><strong>{money(sales)}</strong></div><div className="bd-card"><small>Top scan source</small><strong>{type==="hotel"?"Room 101":"Website QR"}</strong></div></div><div className="bd-card"><h3>Scan conversion</h3>{[["Scans",82],["Orders",58],["Paid",44]].map(([n,v])=><div className="bd-horizontal-bar" key={n}><span>{n}</span><i style={{width:`${v}%`}}/><em>{v}</em></div>)}</div></>}
 function Team({type}){const people=type==="hotel"?[["Amaka Obi","Front desk"],["Tunde Bello","Housekeeping"],["Ife Daniels","Kitchen"]]:[["Amaka Obi","Owner"],["Tunde Bello","Packing"],["Ife Daniels","Shop floor"]];return <div className="bd-list">{people.map(p=><div className="bd-item" key={p[0]}><div className="bd-product-icon">{p[0][0]}</div><div className="bd-grow"><b>{p[0]}</b><small>Receives QR requests for {p[1]}</small></div><span className="bd-pill paid">Active</span></div>)}</div>}
-function Settings({name,setName,type}){return <div className="bd-cards-two"><div className="bd-card bd-form"><h3>Business profile</h3><label>Business name<input value={name} onChange={e=>setName(e.target.value)}/></label><label>QR page colour<input type="color" defaultValue={type==="hotel"?"#2271b1":"#6a4bc3"}/></label><button className="bd-button">Save changes</button></div><div className="bd-card"><h3>Customer scan journey</h3><p>Scan → browse → order or request → pay → track status.</p><QRCodeSVG value={`https://scanserve.app/${type}/demo`} size={150}/></div></div>}
-export default function QRBusinessDashboard({type}){const cfg=DATA[type];const [page,setPage]=useState("orders"),[more,setMore]=useState(false),[open,setOpen]=useState(true),[name,setName]=useState(cfg.name),[orders,setOrders]=useState(cfg.orders),[items,setItems]=useState(cfg.items.map(x=>({name:x[0],cat:x[1],price:x[2],image:x[3],stock:x[4],sold:false}))),[codes,setCodes]=useState(cfg.codes);const title=cfg.nav.find(n=>n[0]===page)?.[1],newCount=orders.filter(o=>o.status==="new").length,go=p=>{setPage(p);setMore(false)};return <div className="bd"><aside className="bd-sidebar"><a className="bd-logo" href="/"><i/>ScanServe</a>{cfg.nav.map(([id,l,icon])=><button key={id} className={`bd-nav-item${page===id?" is-on":""}`} onClick={()=>go(id)}><span><Icon name={icon}/></span>{l}{id==="orders"&&newCount>0&&<em>{newCount}</em>}</button>)}<button className="bd-nav-item bd-logout" onClick={()=>location.assign("/login")}><span><Icon name="logout"/></span>Log out</button><div className="bd-sidebar-help"><span>QR-first workspace</span><b>Every scan becomes an actionable request.</b><a href="mailto:hello@chopfast.co">Get support</a></div></aside><div className="bd-main"><header className="bd-topbar"><b>{name}</b><div className="bd-top-actions"><button className="bd-icon-button"><Icon name="bell" size={18}/></button><label className="bd-open-status"><span>{open?"QR page live":"QR page paused"}</span><Toggle on={open} onChange={setOpen} label="QR page status"/></label><span className="bd-avatar">{cfg.initials}</span></div></header><main className="bd-page"><h1>{title}</h1>{!open&&<p className="bd-note">Your QR customer page is paused.</p>}{page==="orders"&&<Board orders={orders} setOrders={setOrders} cfg={cfg}/>} {page==="catalogue"&&<Catalogue items={items} setItems={setItems} type={type}/>} {page==="qr"&&<Codes codes={codes} setCodes={setCodes} type={type}/>} {page==="rooms"&&<Rooms/>} {page==="inventory"&&<Inventory items={items}/>} {page==="payments"&&<Payments orders={orders} setOrders={setOrders}/>} {page==="reports"&&<Reports orders={orders} type={type}/>} {page==="team"&&<Team type={type}/>} {page==="settings"&&<Settings name={name} setName={setName} type={type}/>}</main></div>{more&&<div className="bd-more-sheet">{cfg.nav.slice(4).map(([id,l,icon])=><button key={id} onClick={()=>go(id)}><span><Icon name={icon}/></span>{l}</button>)}</div>}<nav className="bd-mobile-tabs">{cfg.nav.slice(0,4).map(([id,l,icon])=><button key={id} className={page===id?"is-on":""} onClick={()=>go(id)}><span><Icon name={icon}/>{id==="orders"&&newCount>0&&<em>{newCount}</em>}</span>{l.replace("Live ","")}</button>)}<button onClick={()=>setMore(v=>!v)}><span><Icon name="more"/></span>More</button></nav></div>}
+function Settings({ name, setName, type, slug }) {
+  return (
+    <div className="bd-cards-two">
+      <div className="bd-card bd-form">
+        <h3>Business profile</h3>
+        <label>Business name<input value={name} onChange={(event) => setName(event.target.value)} /></label>
+        <label>QR page colour<input type="color" defaultValue={type === "hotel" ? "#2271b1" : "#6a4bc3"} /></label>
+        <button className="bd-button" type="button">Save changes</button>
+      </div>
+      <div className="bd-card">
+        <h3>Customer scan journey</h3>
+        <p>Scan → browse → order or request → pay → track status.</p>
+        <QRCodeSVG value={makeCustomerUrl(slug, type === "hotel" ? "Room 101" : "Main store", type)} size={150} />
+      </div>
+    </div>
+  );
+}
+
+export default function QRBusinessDashboard({ type }) {
+  const cfg = DATA[type];
+  const slug = type === "hotel" ? "azure-palm-hotel" : "mode-and-co";
+  const [business, setBusiness] = useState(null);
+  const [page, setPage] = useState("orders");
+  const [more, setMore] = useState(false);
+  const [open, setOpen] = useState(business?.isOpen ?? true);
+  const [name, setName] = useState(business?.name ?? cfg.name);
+  const [orders, setOrders] = useState([]);
+  const [items, setItems] = useState([]);
+  const [codes, setCodes] = useState([]);
+  const [dataError, setDataError] = useState("");
+  useEffect(() => {
+    let active=true;
+    getBusinessRecord(slug).then((latest)=>{if(!active)return; setBusiness(latest);setName(latest.name);setOpen(latest.isOpen);setOrders(latest.orders);setItems(latest.catalogue);setCodes(latest.codes.map(code=>code.label));setDataError("");}).catch((error)=>setDataError(error.message));
+    return ()=>{active=false;};
+  }, [slug]);
+  useEffect(() => {
+    if (!business) return undefined;
+    return subscribeToBusiness(business.id, async () => {
+      try {
+        const latest = await getBusinessRecord(slug);
+        if (!latest) return;
+        setName(latest.name);
+        setOpen(latest.isOpen);
+        setOrders(latest.orders);
+        setItems(latest.catalogue);
+        setCodes(
+          latest.codes.map((code) =>
+            typeof code === "string" ? code : code.label,
+          ),
+        );
+        setDataError("");
+      } catch (error) {
+        setDataError(error.message);
+      }
+    });
+  }, [business, slug]);
+  const setServerOrders=(updater)=>setOrders((current)=>{const next=typeof updater==="function"?updater(current):updater;next.forEach((order)=>{const old=current.find(x=>x.id===order.id);if(old&&(old.status!==order.status||old.pay!==order.pay))updateOrderStatus(order,{status:order.status,paymentStatus:order.pay}).catch((error)=>setDataError(error.message));});return next;});
+  const setServerItems=(updater)=>setItems((current)=>{const next=typeof updater==="function"?updater(current):updater;next.forEach((item)=>{const old=current.find(x=>x.id===item.id);if(old&&JSON.stringify(old)!==JSON.stringify(item))updateMenuItem(item.id,item).catch((error)=>setDataError(error.message));});return next;});
+  const title = cfg.nav.find(([id]) => id === page)?.[1] ?? "Live requests";
+  const newCount = orders.filter((order) => order.status === "new").length;
+  const go = (nextPage) => {
+    setPage(nextPage);
+    setMore(false);
+  };
+
+  return (
+    <div className="bd">
+      <aside className="bd-sidebar">
+        <a className="bd-logo" href="/"><i />ScanServe</a>
+        {cfg.nav.map(([id, label, icon]) => (
+          <button key={id} className={`bd-nav-item${page === id ? " is-on" : ""}`} onClick={() => go(id)}>
+            <span><Icon name={icon} /></span>
+            {label}
+            {id === "orders" && newCount > 0 && <em>{newCount}</em>}
+          </button>
+        ))}
+        <button className="bd-nav-item bd-logout" onClick={() => location.assign("/login")}>
+          <span><Icon name="logout" /></span>Log out
+        </button>
+        <div className="bd-sidebar-help">
+          <span>QR-first workspace</span>
+          <b>Every scan becomes an actionable request.</b>
+          <a href="mailto:hello@chopfast.co">Get support</a>
+        </div>
+      </aside>
+      <div className="bd-main">
+        <header className="bd-topbar">
+          <b>{name}</b>
+          <div className="bd-top-actions">
+            <button className="bd-icon-button"><Icon name="bell" size={18} /></button>
+            <label className="bd-open-status">
+              <span>{open ? "QR page live" : "QR page paused"}</span>
+              <Toggle on={open} onChange={(value)=>{setOpen(value);if(business)saveBusiness(slug,{id:business.id,isOpen:value}).catch((error)=>setDataError(error.message));}} label="QR page status" />
+            </label>
+            <span className="bd-avatar">{cfg.initials}</span>
+          </div>
+        </header>
+        <main className="bd-page">
+          <h1>{title}</h1>
+          {dataError && <p className="bd-note" role="alert">{dataError}</p>}
+          {!open && <p className="bd-note">Your QR customer page is paused.</p>}
+          {page === "orders" && <Board orders={orders} setOrders={setServerOrders} cfg={cfg} />}
+          {page === "catalogue" && <Catalogue items={items} setItems={setServerItems} type={type} />}
+          {page === "qr" && <Codes codes={codes} setCodes={setCodes} type={type} slug={slug} />}
+          {page === "rooms" && <Rooms slug={slug} />}
+          {page === "inventory" && <Inventory items={items} />}
+          {page === "payments" && <Payments orders={orders} setOrders={setServerOrders} />}
+          {page === "reports" && <Reports orders={orders} type={type} />}
+          {page === "team" && <Team type={type} />}
+          {page === "settings" && <Settings name={name} setName={setName} type={type} slug={slug} />}
+        </main>
+      </div>
+      {more && (
+        <div className="bd-more-sheet">
+          {cfg.nav.slice(4).map(([id, label, icon]) => (
+            <button key={id} onClick={() => go(id)}>
+              <span><Icon name={icon} /></span>{label}
+            </button>
+          ))}
+          <button className="bd-logout" onClick={() => location.assign("/login")}>
+            <span><Icon name="logout" /></span>Log out
+          </button>
+        </div>
+      )}
+      <nav className="bd-mobile-tabs" aria-label="Dashboard sections">
+        {cfg.nav.slice(0, 4).map(([id, label, icon]) => (
+          <button key={id} className={page === id ? "is-on" : ""} onClick={() => go(id)}>
+            <span><Icon name={icon} />{id === "orders" && newCount > 0 && <em>{newCount}</em>}</span>
+            {label.replace("Live ", "")}
+          </button>
+        ))}
+        <button className={cfg.nav.slice(4).some(([id]) => id === page) ? "is-on" : ""} onClick={() => setMore((value) => !value)}>
+          <span><Icon name="more" /></span>More
+        </button>
+      </nav>
+    </div>
+  );
+}

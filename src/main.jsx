@@ -7,6 +7,7 @@ import Signup from "./Signup.jsx";
 import BusinessDashboard from "./BusinessDashboard.jsx";
 import HotelDashboard from "./HotelDashboard.jsx";
 import ProductDashboard from "./ProductDashboard.jsx";
+import ScanPage from "./pages/customer/ScanPage.jsx";
 import "./styles.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -19,6 +20,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <Route path="/dashboard" element={<BusinessDashboard />} />
         <Route path="/dashboard/hotel" element={<HotelDashboard />} />
         <Route path="/dashboard/retail" element={<ProductDashboard />} />
+        <Route path="/s/:businessSlug" element={<ScanPage />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

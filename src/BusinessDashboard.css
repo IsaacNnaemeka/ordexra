@@ -88,6 +88,8 @@
 .bd-pill { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 2px; }
 .bd-pill.paid { background: #edfaef; color: #007017; }
 .bd-pill.unpaid { background: #fcf0f1; color: #b32d2e; }
+.bd-pill.pending { background: #fff8e5; color: #8a6500; }
+.bd-pill.failed { background: #fcf0f1; color: #b32d2e; }
 .bd-station { color: var(--mut); }
 
 /* Lists */

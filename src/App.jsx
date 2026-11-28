@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import cafeHeroImage from "./assets/hero/cafe-barista.jpg";
 import restaurantHeroImage from "./assets/hero/restaurant.jpg";
 import hotelHeroImage from "./assets/hero/hotel.jpg";
@@ -7,6 +7,7 @@ import entrepreneurHeroImage from "./assets/hero/entrepreneur-hero.png";
 import cloudSkyHeroImage from "./assets/hero/cloud-sky-hero.png";
 import handbagImage from "./assets/products/leather-handbag.jpg";
 import headphonesImage from "./assets/products/wireless-headphones.jpg";
+import Showcase from "./Showcase.jsx";
 
 const BRAND = "ScanServe";
 // Replace these example contact numbers with confirmed support numbers.
@@ -681,114 +682,186 @@ function LegacyHow() {
   );
 }
 
-function How() {
-  const [industryId, setIndustryId] = useState("services");
-  const [selected, setSelected] = useState([]);
-  const [customItems, setCustomItems] = useState({});
-  const industry = INDUSTRIES.find((item) => item.id === industryId);
-  const listings = [...industry.items, ...(customItems[industryId] || [])];
+const JOURNEY_PAY_METHODS = ["Card", "Transfer", "USSD", "Cash / POS"];
 
-  const chooseIndustry = (id) => {
-    setIndustryId(id);
-    setSelected([]);
-  };
+const JOURNEY_DEPARTMENTS = [
+  { name: "Kitchen", color: "#F98A32", lines: ["Table 4", "Jollof rice", "Chicken"], time: "02:10" },
+  { name: "Housekeeping", color: "#3B82F6", lines: ["Room 204", "Extra towels", "Laundry"], time: "01:45" },
+  { name: "Counter", color: "#22C55E", lines: ["Order #18", "Hair oil", "Braiding"], time: "00:40" },
+];
 
-  const toggleItem = (name) => {
-    setSelected((current) =>
-      current.includes(name)
-        ? current.filter((item) => item !== name)
-        : [...current, name],
-    );
-  };
-
-  const addListing = (event) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const name = form.get("item").trim();
-    const detail = form.get("detail").trim();
-    if (!name || !detail) return;
-    setCustomItems((current) => ({
-      ...current,
-      [industryId]: [...(current[industryId] || []), [name, detail]],
-    }));
-    event.currentTarget.reset();
-  };
-
+function ArrowRight() {
   return (
-    <section id="industries" className="bg-[#f7f8f4] pt-12 pb-20 text-[#102e25] md:pt-16 md:pb-28">
-      <div className="page-wrap">
-        <header className="mx-auto max-w-[780px] text-center">
-          <h2 className="font-brand-sans text-[clamp(40px,5vw,68px)] leading-none font-medium tracking-[-.06em]">
-            See it in <span className="font-brand-serif text-[#527a58] italic">your business.</span>
-          </h2>
-          <p className="mt-5 text-[17px] text-[#52645d]">Choose an industry to explore the page your customers would see.</p>
-        </header>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
 
-        <div className="my-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a business type">
-          {INDUSTRIES.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              aria-pressed={industryId === item.id}
-              onClick={() => chooseIndustry(item.id)}
-              className={`min-h-11 rounded-full border px-[18px] font-bold transition ${industryId === item.id ? "border-brand-green bg-brand-green text-[#c8ff3d] shadow-lg" : "border-[#c8d5c3] bg-white text-brand-green hover:border-brand-green"}`}
+function Check() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 12 5 5L20 7" />
+    </svg>
+  );
+}
+
+function JourneyStep({ num, title, text, tag, media, mediaClass = "", last }) {
+  return (
+    <div className="group relative">
+      <article className="flex h-full flex-col rounded-3xl border border-neutral-200/80 bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.18)]">
+        <div className={`relative h-52 overflow-hidden rounded-2xl bg-neutral-100 ${mediaClass}`}>
+          {media}
+          <span className="absolute top-3 left-3 z-10 rounded-full bg-neutral-950/85 px-2.5 py-1 text-[11px] font-bold tracking-wider text-white backdrop-blur">
+            STEP {String(num).padStart(2, "0")}
+          </span>
+        </div>
+
+        <div className="flex flex-1 flex-col px-3 pt-5 pb-3">
+          <h3 className="text-xl font-extrabold tracking-tight text-neutral-950">{title}</h3>
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-500">{text}</p>
+          <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
+            <Check />
+            {tag}
+          </span>
+        </div>
+      </article>
+
+      {!last && (
+        <div className="absolute -right-[18px] top-24 z-20 hidden h-7 w-7 items-center justify-center rounded-full border border-neutral-200 bg-white text-red-600 shadow-sm lg:flex">
+          <ArrowRight />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function How() {
+  const steps = [
+    {
+      title: "Scan",
+      text: "Customer scans your QR code, on a table, hotel room, counter or shop shelf, with their phone camera.",
+      tag: "No app to download",
+      media: (
+        <>
+          <img
+            src={restaurantHeroImage}
+            alt="Chef plating a meal in a welcoming restaurant"
+            loading="lazy"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="relative h-24 w-24">
+              <span className="absolute top-0 left-0 h-5 w-5 rounded-tl-lg border-t-[3px] border-l-[3px] border-white" />
+              <span className="absolute top-0 right-0 h-5 w-5 rounded-tr-lg border-t-[3px] border-r-[3px] border-white" />
+              <span className="absolute bottom-0 left-0 h-5 w-5 rounded-bl-lg border-b-[3px] border-l-[3px] border-white" />
+              <span className="absolute right-0 bottom-0 h-5 w-5 rounded-br-lg border-r-[3px] border-b-[3px] border-white" />
+            </div>
+          </div>
+        </>
+      ),
+    },
+    {
+      title: "Order & Pay",
+      text: "Browse your full catalogue with photos, options and add-ons, then pay by card, transfer, USSD, cash or POS. Money goes straight to you.",
+      tag: "Straight to your account",
+      mediaClass: "bg-gradient-to-br from-orange-50 to-red-50",
+      media: (
+        <div aria-hidden="true" className="flex h-full items-end justify-center px-5 pt-10">
+          <div className="w-full max-w-[210px] rounded-t-2xl border border-b-0 border-neutral-200 bg-white p-3 shadow-xl">
+            <div className="flex items-center gap-2.5">
+              <div className="h-10 w-10 shrink-0 rounded-lg bg-gradient-to-br from-orange-300 to-red-400" />
+              <div className="min-w-0 flex-1">
+                <b className="block truncate text-[11px] text-neutral-950">Featured Item</b>
+                <small className="text-[10px] text-neutral-500">₦6,500 × 2</small>
+              </div>
+              <b className="text-[11px] text-neutral-950">₦13,000</b>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-1.5">
+              {JOURNEY_PAY_METHODS.map((method, index) => (
+                <span
+                  key={method}
+                  className={`rounded-md border px-1.5 py-1.5 text-center text-[10px] font-semibold ${index === 0 ? "border-red-600 bg-red-50 text-red-600" : "border-neutral-200 text-neutral-600"}`}
+                >
+                  {method}
+                </span>
+              ))}
+            </div>
+            <div className="mt-2.5 rounded-md bg-red-600 py-1.5 text-center text-[11px] font-bold text-white">Pay ₦13,000</div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Routed to the Right Team",
+      text: "Each order goes straight to the right department: kitchen, front desk, housekeeping or counter. No manual sorting.",
+      tag: "Zero manual sorting",
+      mediaClass: "bg-[#1F1C1A]",
+      media: (
+        <div aria-hidden="true" className="flex h-full items-end justify-center gap-2 px-3 pt-12 pb-4">
+          {JOURNEY_DEPARTMENTS.map((department) => (
+            <div
+              key={department.name}
+              className="flex-1 rounded-lg bg-[#2B2724] p-2 text-white"
+              style={{ borderTop: `3px solid ${department.color}` }}
             >
-              {item.label}
-            </button>
+              <b className="block text-[9px] font-semibold text-neutral-300">{department.name}</b>
+              <p className="mt-1.5 text-[10px] leading-snug font-bold">
+                {department.lines.map((line, index) => (
+                  <Fragment key={line}>
+                    {line}
+                    {index < department.lines.length - 1 && <br />}
+                  </Fragment>
+                ))}
+              </p>
+              <small className="mt-2 block text-[9px] text-neutral-500">{department.time}</small>
+            </div>
           ))}
         </div>
+      ),
+    },
+    {
+      title: "Ready & Delivered",
+      text: "Your team marks it ready and delivers it to the customer. Done.",
+      tag: "Happy customer",
+      media: (
+        <>
+          <img
+            src={hotelHeroImage}
+            alt="Guest being welcomed at a boutique hotel reception"
+            loading="lazy"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-green-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
+            <Check />
+            Order ready
+          </span>
+        </>
+      ),
+    },
+  ];
 
-        <div className="grid gap-5 lg:grid-cols-[.72fr_1.28fr]">
-          <article className="relative min-h-[500px] overflow-hidden rounded-[28px] bg-[#dcd5e3]">
-            <img src={industry.image} alt={`${industry.name} business example`} className="absolute inset-0 size-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#071e18]/85 via-transparent to-transparent" />
-            <div className="absolute right-0 bottom-0 left-0 p-7 text-white md:p-9">
-              <small className="font-bold tracking-[.1em] text-[#c8ff3d] uppercase">{industry.eyebrow}</small>
-              <h3 className="mt-2 font-brand-sans text-[clamp(30px,3vw,44px)] leading-none font-medium">{industry.name}</h3>
-              <p className="mt-3 max-w-[420px] text-sm text-white/80">One QR code gives customers direct access to everything this business offers.</p>
-            </div>
-          </article>
+  return (
+    <section id="how" aria-labelledby="how-title" className="bg-[#F6F4F1] py-16 sm:py-24">
+      <div id="industries" className="page-wrap">
+        <header className="max-w-2xl">
+          <div className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-red-600 uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+            The customer-to-team journey
+          </div>
+          <h2 id="how-title" className="mt-3 text-4xl font-extrabold tracking-tight text-neutral-950 sm:text-5xl">
+            From scan to served in seconds
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-neutral-500">
+            Restaurants, hotels, salons, shops, whatever you run. Less chasing orders, more time serving people. No app to download and no one needed to take the order. Just a phone camera and a QR code.
+          </p>
+        </header>
 
-          <article className="rounded-[28px] border border-[#c8d5e5] bg-white p-6 md:p-10">
-            <div className="grid items-start gap-8 xl:grid-cols-[.85fr_1.15fr]">
-              <div>
-                <small className="font-bold tracking-[.08em] text-brand-tomato uppercase">Customer experience</small>
-                <h3 className="mt-4 font-brand-sans text-[clamp(28px,2.8vw,40px)] leading-[1.05] font-medium tracking-[-.04em] xl:whitespace-nowrap">{industry.title}</h3>
-                <p className="mt-4 leading-relaxed text-[#52645d]">{industry.text}</p>
-                <a href="/signup" className="mt-7 inline-flex border-b border-current pb-1 font-bold text-brand-green">Open customer demo ↗</a>
-
-                <details className="mt-7 rounded-2xl bg-[#f3f6f2] p-4">
-                  <summary className="cursor-pointer font-bold">Add your own listing</summary>
-                  <form onSubmit={addListing} className="mt-4 grid gap-3">
-                    <label className="grid gap-1 text-xs font-bold text-[#52645d]">Product or service<input required maxLength="80" placeholder="e.g. Airport transfer" name="item" className="h-10 rounded-lg border border-[#c8d5c3] bg-white px-3 font-normal text-brand-ink" /></label>
-                    <label className="grid gap-1 text-xs font-bold text-[#52645d]">Details<input required maxLength="100" placeholder="e.g. 30 minutes or ₦5,000" name="detail" className="h-10 rounded-lg border border-[#c8d5c3] bg-white px-3 font-normal text-brand-ink" /></label>
-                    <button type="submit" className="min-h-10 rounded-lg bg-brand-green font-bold text-white">Add to preview</button>
-                  </form>
-                </details>
-              </div>
-
-              <div className="relative overflow-hidden rounded-[24px] bg-[#e9f3ff] p-5 md:p-7">
-                <div className="pointer-events-none absolute inset-x-0 bottom-[-160px] mx-auto size-[430px] rounded-full border-[42px] border-white/60 shadow-[0_0_0_35px_rgba(255,255,255,.28),0_0_0_75px_rgba(255,255,255,.18)]" />
-                <div className="relative mx-auto max-w-[330px] overflow-hidden rounded-[24px] border-[5px] border-brand-green bg-white shadow-[0_22px_45px_rgba(18,55,42,.18)]">
-                  <div className="flex h-28 flex-col justify-end bg-cover bg-center p-4 text-white" style={{ backgroundImage: `linear-gradient(0deg,rgba(8,29,22,.9),transparent),url(${industry.image})` }}>
-                    <small>Demo · {industry.demo}</small><strong className="text-xl">{industry.name}</strong>
-                  </div>
-                  <div className="p-4">
-                    <h4 className="font-brand-sans text-lg font-bold">{industry.title}</h4>
-                    {listings.map(([name, detail]) => (
-                      <div className="flex items-center gap-2 border-b border-[#dce4da] py-2" key={name}>
-                        <div className="grid flex-1"><b className="text-sm">{name}</b><small className="text-xs text-[#60716a]">{detail}</small></div>
-                        <button type="button" onClick={() => toggleItem(name)} aria-label={`${selected.includes(name) ? "Remove" : "Select"} ${name}`} className={`grid size-9 place-items-center rounded-full border-0 text-lg ${selected.includes(name) ? "bg-[#c8ff3d]" : "bg-[#e6f0e3]"}`}>{selected.includes(name) ? "✓" : "+"}</button>
-                      </div>
-                    ))}
-                    <button className="mt-3 flex w-full justify-between rounded-lg bg-brand-green p-3 text-xs font-bold text-white">{industry.action}<span>{selected.length} selected</span></button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
+          {steps.map((step, index) => (
+            <JourneyStep key={step.title} num={index + 1} last={index === steps.length - 1} {...step} />
+          ))}
         </div>
-
       </div>
     </section>
   );
@@ -1036,7 +1109,7 @@ function Faq() {
 
 function Cta() {
   return (
-    <section className="page-wrap">
+    <section id="get-started" className="page-wrap">
       <div className="relative mb-20 overflow-hidden rounded-[36px] bg-brand-green px-6 py-20 text-center text-white before:absolute before:-top-40 before:-right-24 before:size-[380px] before:rounded-full before:bg-brand-saffron/15">
         <h2 className="relative text-[clamp(34px,5vw,58px)]">Put your business one scan away.</h2>
         <p className="relative my-3.5 mb-8 text-lg text-[#bcd3c8]">Give customers a direct way to find you, order or make a request.</p>
@@ -1171,6 +1244,7 @@ export default function App() {
         <Hero />
        
         <How />
+        <Showcase />
         <BusinessMarquee />
       
         <Band />

@@ -1,11 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "./Icons";
+import {
+  getBusinessRecord,
+  makeCustomerUrl,
+  saveBusiness,
+  subscribeToBusiness,
+  updateMenuItem,
+  updateOrderStatus,
+} from "./customer/customerData";
 import jollofRiceImage from "./assets/menu/jollof-rice.jpg";
 import grilledChickenImage from "./assets/menu/grilled-chicken.jpg";
 import chapmanImage from "./assets/menu/chapman.jpg";
-import zoboImage from "./assets/menu/zobo.jpg";
-import puffPuffImage from "./assets/menu/puff-puff.jpg";
 import "./BusinessDashboard.css";
 
 const STATIONS = ["Kitchen", "Bar", "Counter"];
@@ -31,52 +37,6 @@ const NEXT = {
 const naira = (amount) => `\u20A6${amount.toLocaleString("en-NG")}`;
 const minutesAgo = (time) => Math.floor((Date.now() - time) / 60000);
 
-const seedOrders = [
-  {
-    id: 1041,
-    loc: "Table 5",
-    items: ["2\u00D7 Jollof rice", "1\u00D7 Chapman"],
-    station: "Kitchen",
-    pay: "paid",
-    method: "Paystack",
-    status: "new",
-    t: Date.now() - 2 * 60000,
-    total: 7500,
-  },
-  {
-    id: 1040,
-    loc: "Counter",
-    items: ["1\u00D7 Zobo", "1\u00D7 Puff puff"],
-    station: "Bar",
-    pay: "unpaid",
-    method: "Cash",
-    status: "preparing",
-    t: Date.now() - 9 * 60000,
-    total: 3200,
-  },
-  {
-    id: 1039,
-    loc: "Table 2",
-    items: ["1\u00D7 Grilled chicken", "1\u00D7 Fries"],
-    station: "Kitchen",
-    pay: "paid",
-    method: "Monnify",
-    status: "ready",
-    t: Date.now() - 14 * 60000,
-    total: 6800,
-  },
-  {
-    id: 1038,
-    loc: "Table 8",
-    items: ["3\u00D7 Suya"],
-    station: "Kitchen",
-    pay: "paid",
-    method: "Paystack",
-    status: "done",
-    t: Date.now() - 32 * 60000,
-    total: 9000,
-  },
-];
 const sampleNewOrders = [
   {
     loc: "Table 3",
@@ -98,53 +58,6 @@ const sampleNewOrders = [
     station: "Counter",
     method: "Cash",
     total: 1200,
-  },
-];
-const seedItems = [
-  {
-    id: 1,
-    name: "Jollof rice",
-    cat: "Meals",
-    price: 2500,
-    image: jollofRiceImage,
-    sold: false,
-    addons: ["Extra chicken", "Plantain"],
-  },
-  {
-    id: 2,
-    name: "Grilled chicken",
-    cat: "Meals",
-    price: 4000,
-    image: grilledChickenImage,
-    sold: false,
-    addons: ["Pepper sauce"],
-  },
-  {
-    id: 3,
-    name: "Chapman",
-    cat: "Drinks",
-    price: 1500,
-    image: chapmanImage,
-    sold: false,
-    addons: [],
-  },
-  {
-    id: 4,
-    name: "Zobo",
-    cat: "Drinks",
-    price: 1000,
-    image: zoboImage,
-    sold: true,
-    addons: [],
-  },
-  {
-    id: 5,
-    name: "Puff puff",
-    cat: "Sides",
-    price: 700,
-    image: puffPuffImage,
-    sold: false,
-    addons: [],
   },
 ];
 const seedStaff = [
@@ -472,7 +385,7 @@ function Catalogue({ items, setItems }) {
   );
 }
 
-function QRCodes({ codes, setCodes }) {
+function QRCodes({ codes, setCodes, businessSlug }) {
   const [label, setLabel] = useState("");
   const addCode = () => {
     if (label.trim()) {
@@ -509,10 +422,14 @@ function QRCodes({ codes, setCodes }) {
         {codes.map((code) => (
           <figure key={code.id}>
             <QRCodeSVG
-              value={`https://scanserve.app/m/your-business?c=${encodeURIComponent(code.label)}`}
+              value={makeCustomerUrl(businessSlug, code.label)}
               size={140}
             />
             <figcaption>{code.label}</figcaption>
+            <div className="bd-order-actions">
+              <button type="button" className="bd-ghost" onClick={(event) => downloadQr(event.currentTarget.closest("figure"), code.label)}>Download PNG</button>
+              <a className="bd-button" href={makeCustomerUrl(businessSlug, code.label)} target="_blank" rel="noreferrer">Simulate scan</a>
+            </div>
             <button
               type="button"
               className="bd-remove"
@@ -530,6 +447,13 @@ function QRCodes({ codes, setCodes }) {
       </div>
     </>
   );
+}
+
+function downloadQr(figure, label) {
+  const svg = figure?.querySelector("svg"); if (!svg) return;
+  const source = new XMLSerializer().serializeToString(svg); const image = new Image();
+  image.onload = () => { const canvas=document.createElement("canvas"); canvas.width=600;canvas.height=600;const context=canvas.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,600,600);context.drawImage(image,30,30,540,540);const link=document.createElement("a");link.download=`${label.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-qr.png`;link.href=canvas.toDataURL("image/png");link.click(); };
+  image.src=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
 }
 
 function Payments({ orders, setOrders }) {
@@ -842,20 +766,64 @@ function playOrderSound() {
 }
 
 export default function BusinessDashboard() {
+  const businessSlug =
+    new URLSearchParams(window.location.search).get("business") ||
+    "mama-put-kitchen";
+  const [business, setBusiness] = useState(null);
   const [page, setPage] = useState("orders");
   const [more, setMore] = useState(false);
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(business?.isOpen ?? true);
   const [sound, setSound] = useState(true);
-  const [name, setName] = useState("Mama Put Kitchen");
-  const [accent, setAccent] = useState("#e8532b");
-  const [orders, setOrders] = useState(seedOrders);
-  const [items, setItems] = useState(seedItems);
+  const [name, setName] = useState(business?.name ?? "Mama Put Kitchen");
+  const [accent, setAccent] = useState(business?.accent ?? "#e8532b");
+  const [orders, setOrders] = useState([]);
+  const [items, setItems] = useState([]);
   const [staff, setStaff] = useState(seedStaff);
-  const [codes, setCodes] = useState([
-    { id: 1, label: "Table 1" },
-    { id: 2, label: "Table 5" },
-    { id: 3, label: "Counter" },
-  ]);
+  const [codes, setCodes] = useState(
+    business?.codes ?? [
+      { id: 1, label: "Table 1" },
+      { id: 2, label: "Table 5" },
+      { id: 3, label: "Counter" },
+    ],
+  );
+  const [dataError, setDataError] = useState("");
+  useEffect(() => {
+    let active = true;
+    getBusinessRecord(businessSlug).then((latest) => {
+      if (!active) return;
+      setBusiness(latest); setName(latest.name); setAccent(latest.accent); setIsOpen(latest.isOpen);
+      setOrders(latest.orders); setItems(latest.catalogue); setCodes(latest.codes); setDataError("");
+    }).catch((error)=>setDataError(error.message));
+    return () => { active = false; };
+  }, [businessSlug]);
+  useEffect(() => {
+    if (!business) return undefined;
+    return subscribeToBusiness(business.id, async () => {
+      try {
+        const latest = await getBusinessRecord(businessSlug);
+        if (!latest) return;
+        setName(latest.name);
+        setAccent(latest.accent);
+        setIsOpen(latest.isOpen);
+        setOrders(latest.orders);
+        setItems(latest.catalogue);
+        setCodes(latest.codes);
+        setDataError("");
+      } catch (error) {
+        setDataError(error.message);
+      }
+    });
+  }, [business, businessSlug]);
+  const setServerOrders = (updater) => setOrders((current) => {
+    const next=typeof updater==="function"?updater(current):updater;
+    next.forEach((order)=>{const old=current.find(x=>x.id===order.id); if(old && (old.status!==order.status || old.pay!==order.pay)) updateOrderStatus(order,{status:order.status,paymentStatus:order.pay}).catch((error)=>setDataError(error.message));});
+    return next;
+  });
+  const setServerItems = (updater) => setItems((current) => {
+    const next=typeof updater==="function"?updater(current):updater;
+    next.forEach((item)=>{const old=current.find(x=>x.id===item.id); if(old && JSON.stringify(old)!==JSON.stringify(item)) updateMenuItem(item.id,item).catch((error)=>setDataError(error.message));});
+    return next;
+  });
   const selectedNav = NAV.find((entry) => entry[0] === page);
   const title = selectedNav?.[1] ?? "Live orders";
   const newCount = orders.filter((order) => order.status === "new").length;
@@ -929,7 +897,7 @@ export default function BusinessDashboard() {
               <span>{isOpen ? "Open" : "Closed"}</span>
               <Toggle
                 on={isOpen}
-                onChange={setIsOpen}
+                onChange={(value) => { setIsOpen(value); if (business) saveBusiness(businessSlug,{id:business.id,isOpen:value}).catch((error)=>setDataError(error.message)); }}
                 label="Accepting orders"
               />
             </label>
@@ -940,21 +908,32 @@ export default function BusinessDashboard() {
         </header>
         <main className="bd-page">
           <h1>{title}</h1>
+          {dataError && (
+            <p className="bd-note" role="alert">
+              {dataError}
+            </p>
+          )}
           {page === "orders" && (
             <Orders
               orders={orders}
-              setOrders={setOrders}
+              setOrders={setServerOrders}
               open={isOpen}
               sound={sound}
               setSound={setSound}
             />
           )}
           {page === "catalogue" && (
-            <Catalogue items={items} setItems={setItems} />
+            <Catalogue items={items} setItems={setServerItems} />
           )}
-          {page === "qr" && <QRCodes codes={codes} setCodes={setCodes} />}
+          {page === "qr" && (
+            <QRCodes
+              codes={codes}
+              setCodes={setCodes}
+              businessSlug={businessSlug}
+            />
+          )}
           {page === "payments" && (
-            <Payments orders={orders} setOrders={setOrders} />
+            <Payments orders={orders} setOrders={setServerOrders} />
           )}
           {page === "reports" && <Reports orders={orders} />}
           {page === "team" && <Team staff={staff} setStaff={setStaff} />}
