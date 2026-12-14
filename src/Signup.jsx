@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from "react";
-import AuthMobileNav from "./AuthMobileNav.jsx";
-import BrandLogo from "./BrandLogo.jsx";
-import signupImage from "./assets/hero/signup-people.png";
+import React, { useEffect, useRef, useState } from "react";
+
+import AuthLayout from "./AuthLayout.jsx";
+import signupImage from "./assets/hero/ordexra-signup.webp";
 
 const BUSINESS_TYPES = [
   { label: "Food and drink", icon: "food" },
@@ -45,10 +45,15 @@ function Signup() {
   const [notice, setNotice] = useState("");
   const [complete, setComplete] = useState(false);
 
-  const progress = useMemo(
-    () => (complete ? 100 : ((step + 1) / STEPS.length) * 100),
-    [complete, step],
-  );
+  const content = useRef(null);
+  const previousStage = useRef(0);
+
+  useEffect(() => {
+    const stage = complete ? STEPS.length : step;
+    if (stage === previousStage.current) return;
+    previousStage.current = stage;
+    content.current?.querySelector("h1")?.focus();
+  }, [step, complete]);
 
   const goNext = () => {
     if (step === 0 && !businessType) {
@@ -69,83 +74,77 @@ function Signup() {
     setStep((current) => Math.min(current + 1, STEPS.length - 1));
   };
 
-  const finishPreview = (event) => {
+  const submitStep = (event) => {
     event.preventDefault();
+    if (step < STEPS.length - 1) {
+      goNext();
+      return;
+    }
     setNotice("");
     setComplete(true);
   };
 
   return (
-    <>
-      <AuthMobileNav />
-      <div className="su">
-        <aside className="su-side su-side--image">
-          <img
-            className="su-side__image"
-            src={signupImage}
-            alt="Two friends smiling as they look at their phones outdoors"
-          />
-        </aside>
-
-        <main className="su-main">
-          <div className="su-top">
-            <a className="su-top__back" href="/" aria-label="Ordexra homepage">
-              <BrandLogo />
-            </a>
-            <div className="su-top__account">
-              <span>Already have an account?</span>
-              <a href="/login">Log in</a>
-            </div>
-          </div>
-          <div
-            className="su-mobilebar"
-            aria-label={`Signup progress ${Math.round(progress)} percent`}
-          >
-            <span style={{ width: `${progress}%` }} />
-          </div>
-
-          {!complete ? (
-            <form className="su-card" onSubmit={finishPreview}>
-              <p className="su-stepline">
-                STEP {step + 1} OF {STEPS.length}
-              </p>
-              {step === 0 && (
-                <>
-                  <h1 tabIndex="-1">What kind of business do you run?</h1>
-                  <p className="su-sub">
-                    Choose the closest match. You can change this later.
-                  </p>
-                  <div
-                    className="su-types"
-                    role="group"
-                    aria-label="Business type"
-                  >
-                    {BUSINESS_TYPES.map((type) => (
-                      <button
-                        type="button"
-                        key={type.label}
-                        className={`su-type ${businessType === type.label ? "is-on" : ""}`}
-                        aria-pressed={businessType === type.label}
-                        onClick={() => {
+    <AuthLayout
+      image={signupImage}
+      imageAlt="Two business owners registering on a smartphone at their shop counter"
+      accountPrompt="Already have an account?"
+      accountHref="/login"
+      accountAction="Log in"
+    >
+      <div className="ordexra-auth__content" ref={content}>
+        <ol className="ordexra-auth__steps" aria-label="Signup progress">
+          {STEPS.map((label, index) => (
+            <li key={label} aria-current={index === step && !complete ? "step" : undefined} data-done={index < step || complete}>
+              <span aria-hidden="true">{index < step || complete ? "✓" : index + 1}</span>
+              {label}
+            </li>
+          ))}
+        </ol>
+        {!complete ? (
+          <form className="su-card" onSubmit={submitStep}>
+            <p className="su-stepline">
+              STEP {step + 1} OF {STEPS.length}
+            </p>
+            {step === 0 && (
+              <>
+                <h1 tabIndex="-1">What kind of business do you run?</h1>
+                <p className="su-sub">
+                  Choose the closest match. You can change this later.
+                </p>
+                <fieldset className="su-types">
+                  <legend className="sr-only">Business type</legend>
+                  {BUSINESS_TYPES.map((type) => (
+                    <label
+                      key={type.label}
+                      className={`su-type ${businessType === type.label ? "is-on" : ""}`}
+                    >
+                      <BusinessTypeIcon name={type.icon} />
+                      <span className="su-type__label">{type.label}</span>
+                      <input
+                        className="su-type__radio"
+                        type="radio"
+                        name="business-type"
+                        value={type.label}
+                        checked={businessType === type.label}
+                        onChange={() => {
                           setBusinessType(type.label);
                           setNotice("");
                         }}
-                      >
-                        <BusinessTypeIcon name={type.icon} />
-                        <span className="su-type__label">{type.label}</span>
-                        <span className="su-type__check" aria-hidden="true">✓</span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              </>
+            )}
 
-              {step === 1 && (
-                <>
-                  <h1 tabIndex="-1">Add your business details.</h1>
-                  <p className="su-sub">
-                    These details are only kept in this page preview.
-                  </p>
+            {step === 1 && (
+              <>
+                <h1 tabIndex="-1">Add your business details.</h1>
+                <p className="su-sub">
+                  These details are only kept in this page preview.
+                </p>
+                <div className="su-details">
                   <div className="su-field">
                     <label htmlFor="business-name">Business name</label>
                     <input
@@ -195,124 +194,112 @@ function Signup() {
                       />
                     </div>
                   </div>
-                </>
-              )}
+                </div>
+              </>
+            )}
 
-              {step === 2 && (
-                <>
-                  <h1 tabIndex="-1">Review your details.</h1>
-                  <p className="su-sub">
-                    Make sure your information is correct.
-                  </p>
-                  <div className="su-review">
-                    <div>
-                      <small>Business type</small>
-                      <b>{businessType}</b>
-                    </div>
-                    <div>
-                      <small>Business name</small>
-                      <b>{businessName}</b>
-                    </div>
-                    <div>
-                      <small>Your name</small>
-                      <b>{ownerName}</b>
-                    </div>
-                    <div>
-                      <small>Email address</small>
-                      <b>{email}</b>
-                    </div>
-                    <div>
-                      <small>Phone number</small>
-                      <b>+234 {phone}</b>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {notice && (
-                <p className="su-error--box" role="alert">
-                  {notice}
+            {step === 2 && (
+              <>
+                <h1 tabIndex="-1">Review your details.</h1>
+                <p className="su-sub">
+                  Make sure your information is correct.
                 </p>
-              )}
-              <div className="su-actions">
-                {step > 0 && (
-                  <button
-                    className="su-btn su-btn--ghost"
-                    type="button"
-                    onClick={() => {
-                      setNotice("");
-                      setStep((current) => current - 1);
-                    }}
-                  >
-                    Back
-                  </button>
-                )}
-                {step < STEPS.length - 1 ? (
-                  <button
-                    className="su-btn su-btn--primary"
-                    type="button"
-                    onClick={goNext}
-                  >
-                    Continue
-                  </button>
-                ) : (
-                  <button className="su-btn su-btn--primary" type="submit">
-                    Continue to account summary
-                  </button>
-                )}
-              </div>
-            </form>
-          ) : (
-            <section className="su-done" aria-live="polite">
-              <h1>Review your information.</h1>
-              <div className="su-review su-done__review">
-                <div>
-                  <small>Business type</small>
-                  <b>{businessType}</b>
-                </div>
-                <div>
-                  <small>Business name</small>
-                  <b>{businessName}</b>
-                </div>
-                <div>
-                  <small>Your name</small>
-                  <b>{ownerName}</b>
-                </div>
-                <div>
-                  <small>Email address</small>
-                  <b>{email}</b>
-                </div>
-                <div>
-                  <small>Phone number</small>
-                  <b>+234 {phone}</b>
-                </div>
-              </div>
-              <p>
-                Check that everything looks right before creating your account.
+                <dl className="su-review-details">
+                  {[
+                    ["Business type", businessType],
+                    ["Business name", businessName],
+                    ["Your name", ownerName],
+                    ["Email address", email],
+                    ["Phone number", `+234 ${phone}`],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
+
+            {notice && (
+              <p className="su-error--box" role="alert">
+                {notice}
               </p>
-              <div className="su-done__actions">
-                <button className="su-btn su-btn--primary" type="button">
-                  Create account
-                </button>
+            )}
+            <div className="su-actions">
+              {step > 0 && (
                 <button
                   className="su-btn su-btn--ghost"
                   type="button"
                   onClick={() => {
-                    setComplete(false);
-                    setStep(STEPS.length - 1);
+                    setNotice("");
+                    setStep((current) => current - 1);
                   }}
                 >
-                  Edit details
+                  Back
                 </button>
+              )}
+              {step < STEPS.length - 1 ? (
+                <button
+                  className="su-btn su-btn--primary"
+                  type="submit"
+                >
+                  Continue
+                </button>
+              ) : (
+                <button className="su-btn su-btn--primary" type="submit">
+                  Continue to account summary
+                </button>
+              )}
+            </div>
+          </form>
+        ) : (
+          <section className="su-done" aria-live="polite">
+            <h1 tabIndex="-1">Review your information.</h1>
+            <div className="su-review su-done__review">
+              <div>
+                <small>Business type</small>
+                <b>{businessType}</b>
               </div>
-              <a className="su-done__home" href="/">
-                Back to homepage
-              </a>
-            </section>
-          )}
-        </main>
+              <div>
+                <small>Business name</small>
+                <b>{businessName}</b>
+              </div>
+              <div>
+                <small>Your name</small>
+                <b>{ownerName}</b>
+              </div>
+              <div>
+                <small>Email address</small>
+                <b>{email}</b>
+              </div>
+              <div>
+                <small>Phone number</small>
+                <b>+234 {phone}</b>
+              </div>
+            </div>
+            <p>
+              Check that everything looks right before creating your account.
+            </p>
+            <div className="su-done__actions">
+              <button className="su-btn su-btn--primary" type="button">
+                Create account
+              </button>
+              <button
+                className="su-btn su-btn--ghost"
+                type="button"
+                onClick={() => {
+                  setComplete(false);
+                  setStep(STEPS.length - 1);
+                }}
+              >
+                Edit details
+              </button>
+            </div>
+          </section>
+        )}
       </div>
-    </>
+    </AuthLayout>
   );
 }
 

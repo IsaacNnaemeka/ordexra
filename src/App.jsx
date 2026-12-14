@@ -9,6 +9,7 @@ import retail from "./assets/hero/retail.jpg";
 import hotel from "./assets/hero/hotel.jpg";
 import cafe from "./assets/hero/ordexra-barista.png";
 import owner from "./assets/hero/entrepreneur-hero.png";
+import { useOrdexraTheme } from "./useOrdexraTheme.js";
 import BrandLogo from "./BrandLogo.jsx";
 import brandSymbol from "./assets/ordexra-symbol.png";
 import "./Ordexra.css";
@@ -281,10 +282,7 @@ function Footer() {
 }
 export default function App() {
   const [selected, setSelected] = useState(0);
-  const [dark, setDark] = useState(() => {
-    const stored = localStorage.getItem("ordexra-theme");
-    return stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  const [dark, toggleTheme] = useOrdexraTheme();
 
   useEffect(() => {
     const page = document.querySelector(".ox-page");
@@ -299,11 +297,6 @@ export default function App() {
     page.querySelectorAll(".ox-heading").forEach((heading) => observer.observe(heading));
     return () => observer.disconnect();
   }, []);
-
-  function toggleTheme() {
-    localStorage.setItem("ordexra-theme", dark ? "light" : "dark");
-    setDark(!dark);
-  }
 
   return <div className="ox-page" id="home" data-theme={dark ? "dark" : "light"}>
     <Nav dark={dark} toggleTheme={toggleTheme} />
