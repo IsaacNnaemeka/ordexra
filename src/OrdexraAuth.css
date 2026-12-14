@@ -165,6 +165,18 @@
 .ordexra-auth .su-details .su-field { margin-bottom: 0; }
 .ordexra-auth .su-details input { height: 52px; border-radius: 12px; }
 .ordexra-auth .su-details input:focus { outline-offset: 2px; }
+.ordexra-auth .su-password { position: relative; }
+.ordexra-auth .su-password input { padding-inline-end: 48px; }
+.ordexra-auth .su-password button {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  display: grid;
+  width: 44px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--auth-link);
+}
+.ordexra-auth .su-password button:hover { background: var(--auth-soft); }
 .ordexra-auth .su-details .su-phone { min-width: 0; gap: 1px; align-items: stretch; }
 .ordexra-auth .su-details .su-phone span {
   flex: none;
