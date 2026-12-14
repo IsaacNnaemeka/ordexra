@@ -10,7 +10,7 @@ This is a functional prototype, not a production service:
 
 - Customer orders and service requests are saved to a local SQLite database. Test data persists between runs.
 - Payments are simulated. The app does not connect to Paystack, Monnify, or another payment provider and does not charge money.
-- Signup saves business registrations and owner contact details in local SQLite and opens the new business dashboard. Login is still a front-end demonstration. Dashboards are publicly reachable in this prototype and there is no authenticated owner account.
+- Signup stores a business registration and password hash in SQLite. Owners can sign in with their registered email and password to open their dashboard. Seeded demo dashboards stay public. Registrations created before password collection need credential enrollment before they can sign in.
 - Some dashboard controls and integrations are illustrative and may not save changes.
 - Use only the supplied sample businesses and test data. Do not enter real customer, payment, or business information.
 
@@ -99,4 +99,4 @@ The salon/service sample has a customer page at `/s/june-hair-studio`; there is 
 
 ## Before using real data or hosting for real businesses
 
-The current API is intended for local demos. It has no server-side account authentication or business-level authorization, and it uses a local SQLite file. Add authentication, authorization, production database/storage, and real payment-provider integration before handling real businesses, customer data, or payments.
+The current API is intended for local demos and uses a local SQLite file. Owner login requires the API to be served at the same origin as the app, as with the local Vite proxy. Staff login, credential enrollment for older registrations, password recovery, and production hardening are still pending.
