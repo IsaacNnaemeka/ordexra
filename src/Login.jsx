@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import AuthMobileNav from "./AuthMobileNav.jsx";
+import BrandLogo from "./BrandLogo.jsx";
 import loginImage from "./assets/hero/login-people.png";
 
 function Login() {
@@ -24,18 +25,18 @@ function Login() {
 
         <main className="su-main">
           <div className="su-top">
-            <a className="su-top__back" href="/">
-              ← Back to homepage
+            <a className="su-top__back" href="/" aria-label="Ordexra homepage">
+              <BrandLogo />
             </a>
             <div className="su-top__account">
-              <span>New to ScanServe?</span>
+              <span>New to Ordexra?</span>
               <a href="/signup">Create an account</a>
             </div>
           </div>
 
           <form className="su-card login-card" onSubmit={handleLogin}>
             <p className="su-stepline">BUSINESS OWNER OR STAFF</p>
-            <h1>Log in to ScanServe.</h1>
+            <h1>Log in to Ordexra.</h1>
             <p className="su-sub">
               Enter your email or staff ID and password to continue.
             </p>

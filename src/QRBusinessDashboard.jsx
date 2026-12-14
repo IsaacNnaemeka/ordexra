@@ -1,3 +1,4 @@
+import BrandLogo from "./BrandLogo.jsx";
 import React,{useEffect,useState} from "react";
 import {QRCodeSVG} from "qrcode.react";
 import {Icon} from "./Icons";
@@ -146,7 +147,7 @@ export default function QRBusinessDashboard({ type }) {
   return (
     <div className="bd">
       <aside className="bd-sidebar">
-        <a className="bd-logo" href="/"><i />ScanServe</a>
+        <a className="bd-logo" href="/"><BrandLogo dark /></a>
         {cfg.nav.map(([id, label, icon]) => (
           <button key={id} className={`bd-nav-item${page === id ? " is-on" : ""}`} onClick={() => go(id)}>
             <span><Icon name={icon} /></span>

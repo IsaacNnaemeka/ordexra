@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import AuthMobileNav from "./AuthMobileNav.jsx";
+import BrandLogo from "./BrandLogo.jsx";
 import signupImage from "./assets/hero/signup-people.png";
 
 const BUSINESS_TYPES = [
@@ -88,8 +89,8 @@ function Signup() {
 
         <main className="su-main">
           <div className="su-top">
-            <a className="su-top__back" href="/">
-              ← Back to homepage
+            <a className="su-top__back" href="/" aria-label="Ordexra homepage">
+              <BrandLogo />
             </a>
             <div className="su-top__account">
               <span>Already have an account?</span>

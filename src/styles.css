@@ -1,32 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-green: #12372a;
-  --color-brand-green-light: #1f5a43;
-  --color-brand-cream: #f6efe2;
-  --color-brand-paper: #fffaf0;
+  --color-brand-green: #184a39;
+  --color-brand-green-light: #235c48;
+  --color-brand-cream: #e8ebe3;
+  --color-brand-paper: #f5f6f0;
   --color-brand-tomato: #e8552d;
   --color-brand-saffron: #f2b134;
-  --color-brand-ink: #1a1a17;
-  --color-brand-muted: #6c6a60;
-  --color-brand-line: #e6dccb;
-  --font-brand-serif: "Fraunces", Georgia, serif;
-  --font-brand-sans: "DM Sans", system-ui, sans-serif;
+  --color-brand-ink: #101820;
+  --color-brand-muted: #51616a;
+  --color-brand-line: #d5dbd3;
+  --font-brand-serif: "Manrope", system-ui, sans-serif;
+  --font-brand-sans: "Inter", system-ui, sans-serif;
   --breakpoint-xs: 30rem;
 }
 
 :root {
-  --green: #12372a;
-  --green-2: #1f5a43;
-  --cream: #f6efe2;
-  --paper: #fffaf0;
+  --green: #184a39;
+  --green-2: #235c48;
+  --cream: #e8ebe3;
+  --paper: #f5f6f0;
   --tomato: #e8552d;
   --saffron: #f2b134;
-  --ink: #1a1a17;
-  --muted: #6c6a60;
-  --line: #e6dccb;
-  --serif: "Fraunces", Georgia, serif;
-  --sans: "DM Sans", system-ui, sans-serif;
+  --ink: #101820;
+  --muted: #51616a;
+  --line: #d5dbd3;
+  --serif: "Manrope", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
 }
 
 @layer base {
@@ -73,7 +73,7 @@ h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.1; font-weight: 700; }
 .phone { position: relative; width: 262px; height: 520px; background: #111; border-radius: 40px; padding: 9px; box-shadow: 0 34px 70px rgba(0,0,0,.35); }
 .hero__art .phone { position: absolute; right: 20px; top: 10px; transform: rotate(4deg); }
 .phone__notch { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 76px; height: 20px; background: #111; border-radius: 99px; z-index: 3; }
-.phone__screen { background: #fffaf0; height: 100%; border-radius: 32px; overflow: hidden; }
+.phone__screen { background: #f5f6f0; height: 100%; border-radius: 32px; overflow: hidden; }
 .scr { padding: 44px 16px 16px; height: 100%; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .scr h4 { font-size: 20px; color: var(--green); }
 .tabs { display: flex; gap: 6px; font-size: 11px; }
@@ -87,7 +87,7 @@ h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.1; font-weight: 700; }
 .cartbar { margin-top: auto; background: var(--green); color: #fff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; font-weight: 600; font-size: 12px; }
 .cartbar span { color: var(--saffron); }
 
-.scr--scan { background: #1a1a17; color: #fff; align-items: center; justify-content: center; text-align: center; }
+.scr--scan { background: #101820; color: #fff; align-items: center; justify-content: center; text-align: center; }
 .viewfinder { position: relative; width: 170px; height: 170px; padding: 28px; }
 .viewfinder span { position: absolute; width: 26px; height: 26px; border: 3px solid var(--saffron); }
 .viewfinder span:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
@@ -366,17 +366,17 @@ h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.1; font-weight: 700; }
 
 /* ---------- static signup preview ---------- */
 .su {
-  --green: #12372a;
-  --green-2: #1f5a43;
-  --cream: #f6efe2;
-  --paper: #fffaf0;
+  --green: #184a39;
+  --green-2: #235c48;
+  --cream: #e8ebe3;
+  --paper: #f5f6f0;
   --tomato: #e8552d;
   --saffron: #f2b134;
-  --ink: #1a1a17;
-  --muted: #6c6a60;
-  --line: #e6dccb;
-  --serif: "Fraunces", Georgia, serif;
-  --sans: "DM Sans", system-ui, sans-serif;
+  --ink: #101820;
+  --muted: #51616a;
+  --line: #d5dbd3;
+  --serif: "Manrope", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
   display: grid;
   grid-template-columns: 42% 1fr;
   min-height: 100vh;
@@ -600,3 +600,8 @@ h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.1; font-weight: 700; }
 
 .su-top__back { margin-right: auto; }
 .su-top__account span { display: none; }
+
+/* Shared brand artwork comes from the Ordexra brand guide. */
+.ordexra-logo { display: block; width: 122px; height: auto; object-fit: contain; }
+.ordexra-logo--dark { display: none; }
+.bd-logo .ordexra-logo { width: min(122px, 100%); }

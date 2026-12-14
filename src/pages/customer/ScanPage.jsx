@@ -57,7 +57,7 @@ function PageMessage({ title, children, onRetry }) {
         <h1>{title}</h1>
         <p>{children}</p>
         {onRetry && <button type="button" className="cs-primary" onClick={onRetry}>Try again</button>}
-        <a href="/">Go to ScanServe</a>
+        <a href="/">Go to Ordexra</a>
       </div>
     </main>
   );

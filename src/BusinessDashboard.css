@@ -1,8 +1,8 @@
 /* WordPress-admin look. Drop-in replacement: no JSX changes needed. */
 .bd {
-  --ink: #1d2327; --text: #3c434a; --mut: #646970; --line: #c3c4c7; --bg: #f0f0f1;
-  --blue: #2271b1; --blue-d: #135e96; --hover: #72aee6; --red: #d63638; --green: #00a32a; --warn: #dba617;
-  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --ink: #101820; --text: #3c434a; --mut: #646970; --line: #c3c4c7; --bg: #f5f6f0;
+  --blue: #184a39; --blue-d: #103427; --hover: #c9fa58; --red: #d63638; --green: #00a32a; --warn: #dba617;
+  font: 13px/1.5 var(--sans);
   color: var(--text); background: var(--bg); min-height: 100vh; display: flex;
 }
 .bd, .bd * { box-sizing: border-box; }

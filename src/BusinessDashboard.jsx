@@ -1,3 +1,4 @@
+import BrandLogo from "./BrandLogo.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "./Icons";
@@ -839,8 +840,7 @@ export default function BusinessDashboard() {
     <div className="bd">
       <aside className="bd-sidebar" aria-label="Business dashboard navigation">
         <a className="bd-logo" href="/">
-          <i />
-          ScanServe
+          <BrandLogo dark />
         </a>
         <span className="bd-nav-label">Workspace</span>
         {NAV.map(([id, label, icon]) => (

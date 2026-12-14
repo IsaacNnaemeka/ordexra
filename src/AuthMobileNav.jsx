@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import BrandLogo from "./BrandLogo.jsx";
 
 export default function AuthMobileNav() {
   const [open, setOpen] = useState(false);
@@ -7,7 +8,7 @@ export default function AuthMobileNav() {
     <header className="nav-wrap auth-mobile-nav">
       <nav className="nav" aria-label="Main navigation">
         <a href="/" className="logo">
-          <span className="logo__dot" /> ScanServe
+          <BrandLogo />
         </a>
         <div
           id="auth-mobile-nav-links"
@@ -16,13 +17,13 @@ export default function AuthMobileNav() {
           <a href="/#how" onClick={() => setOpen(false)}>
             How it works
           </a>
-          <a href="/#features" onClick={() => setOpen(false)}>
+          <a href="/#platform" onClick={() => setOpen(false)}>
             Features
           </a>
-          <a href="/#pricing" onClick={() => setOpen(false)}>
-            Pricing
+          <a href="/#solutions" onClick={() => setOpen(false)}>
+            Solutions
           </a>
-          <a href="/#faq" onClick={() => setOpen(false)}>
+          <a href="/#resources" onClick={() => setOpen(false)}>
             FAQ
           </a>
           <a href="/login" onClick={() => setOpen(false)}>
