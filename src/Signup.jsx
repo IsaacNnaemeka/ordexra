@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "./services/api.js";
+import { businessDashboardUrl } from "./customer/customerData.js";
+import PasswordField from "./PasswordField.jsx";
 
 import AuthLayout from "./AuthLayout.jsx";
 import signupImage from "./assets/hero/ordexra-signup.webp";
@@ -45,6 +47,8 @@ function Signup() {
   const [ownerName, setOwnerName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const registration = useRef(null);
@@ -73,6 +77,10 @@ function Signup() {
       setNotice("Fill in each field to review your details.");
       return;
     }
+    if (step === 1 && password !== confirmPassword) {
+      setNotice("Passwords must match.");
+      return;
+    }
     setNotice("");
     setStep((current) => Math.min(current + 1, STEPS.length - 1));
   };
@@ -93,9 +101,8 @@ function Signup() {
     setNotice("");
     setSubmitting(true);
     try {
-      const business = await api.registerBusiness({ ...details, requestId });
-      const dashboard = ["hotel", "retail"].includes(business.type) ? `/dashboard/${business.type}` : "/dashboard";
-      navigate(`${dashboard}?${new URLSearchParams({ business: business.slug })}`, { replace: true });
+      const business = await api.registerBusiness({ ...details, requestId, password });
+      navigate(businessDashboardUrl(business), { replace: true });
     } catch (error) {
       setNotice(error.message);
     } finally {
@@ -161,7 +168,7 @@ function Signup() {
             <>
               <h1 tabIndex="-1">Add your business details.</h1>
               <p className="su-sub">
-                Enter the business and owner contact details for your registration.
+                Enter your business details and choose a password with at least 12 characters.
               </p>
               <div className="su-details">
                 <div className="su-field">
@@ -216,6 +223,17 @@ function Signup() {
                     />
                   </div>
                 </div>
+                <PasswordField id="signup-password" label="Password" placeholder="Create a password"
+                  minLength={12} value={password} onChange={(value) => {
+                    setPassword(value);
+                    registration.current = null;
+                    setNotice("");
+                  }} />
+                <PasswordField id="signup-confirm-password" label="Confirm password" placeholder="Re-enter password"
+                  value={confirmPassword} onChange={(value) => {
+                    setConfirmPassword(value);
+                    setNotice("");
+                  }} />
               </div>
             </>
           )}
