@@ -99,12 +99,13 @@ function Settings({ name, setName, type, slug }) {
 
 export default function QRBusinessDashboard({ type }) {
   const cfg = DATA[type];
-  const slug = type === "hotel" ? "azure-palm-hotel" : "mode-and-co";
+  const businessSlug = new URLSearchParams(window.location.search).get("business");
+  const slug = businessSlug || (type === "hotel" ? "azure-palm-hotel" : "mode-and-co");
   const [business, setBusiness] = useState(null);
   const [page, setPage] = useState("orders");
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState(business?.isOpen ?? true);
-  const [name, setName] = useState(business?.name ?? cfg.name);
+  const [name, setName] = useState(businessSlug ? "" : cfg.name);
   const [orders, setOrders] = useState([]);
   const [items, setItems] = useState([]);
   const [codes, setCodes] = useState([]);
@@ -173,14 +174,14 @@ export default function QRBusinessDashboard({ type }) {
               <span>{open ? "QR page live" : "QR page paused"}</span>
               <Toggle on={open} onChange={(value)=>{setOpen(value);if(business)saveBusiness(slug,{id:business.id,isOpen:value}).catch((error)=>setDataError(error.message));}} label="QR page status" />
             </label>
-            <span className="bd-avatar">{cfg.initials}</span>
+            <span className="bd-avatar">{business?.initials ?? (businessSlug ? "" : cfg.initials)}</span>
           </div>
         </header>
         <main className="bd-page">
           <h1>{title}</h1>
           {dataError && <p className="bd-note" role="alert">{dataError}</p>}
           {!open && <p className="bd-note">Your QR customer page is paused.</p>}
-          {page === "orders" && <Board orders={orders} setOrders={setServerOrders} cfg={cfg} />}
+          {page === "orders" && <Board orders={orders} setOrders={setServerOrders} cfg={businessSlug ? { stations: business?.stations ?? [] } : cfg} />}
           {page === "catalogue" && <Catalogue items={items} setItems={setServerItems} type={type} />}
           {page === "qr" && <Codes codes={codes} setCodes={setCodes} type={type} slug={slug} />}
           {page === "rooms" && <Rooms slug={slug} />}

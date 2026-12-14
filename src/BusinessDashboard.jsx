@@ -775,18 +775,13 @@ export default function BusinessDashboard() {
   const [more, setMore] = useState(false);
   const [isOpen, setIsOpen] = useState(business?.isOpen ?? true);
   const [sound, setSound] = useState(true);
-  const [name, setName] = useState(business?.name ?? "Mama Put Kitchen");
+  const isDemo = businessSlug === "mama-put-kitchen";
+  const [name, setName] = useState(isDemo ? "Mama Put Kitchen" : "");
   const [accent, setAccent] = useState(business?.accent ?? "#e8532b");
   const [orders, setOrders] = useState([]);
   const [items, setItems] = useState([]);
-  const [staff, setStaff] = useState(seedStaff);
-  const [codes, setCodes] = useState(
-    business?.codes ?? [
-      { id: 1, label: "Table 1" },
-      { id: 2, label: "Table 5" },
-      { id: 3, label: "Counter" },
-    ],
-  );
+  const [staff, setStaff] = useState(isDemo ? seedStaff : []);
+  const [codes, setCodes] = useState([]);
   const [dataError, setDataError] = useState("");
   useEffect(() => {
     let active = true;

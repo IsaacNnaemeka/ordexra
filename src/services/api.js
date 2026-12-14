@@ -23,6 +23,7 @@ export async function apiRequest(path, options = {}) {
 }
 
 export const api = {
+  registerBusiness: (body) => apiRequest("/businesses", { method: "POST", body: JSON.stringify(body) }),
   business: (slug) => apiRequest(`/businesses/${encodeURIComponent(slug)}`),
   catalogue: (slug) => apiRequest(`/businesses/${encodeURIComponent(slug)}/catalogue`),
   adminOrders: (id) => apiRequest(`/admin/orders?businessId=${encodeURIComponent(id)}`),

@@ -16,6 +16,14 @@ db.exec(`
     type TEXT NOT NULL, initials TEXT, accent TEXT, is_open INTEGER DEFAULT 1,
     stations TEXT DEFAULT '[]', services TEXT DEFAULT '[]', created_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
+  CREATE TABLE IF NOT EXISTS business_registrations (
+    business_id INTEGER PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE,
+    request_id TEXT NOT NULL UNIQUE,
+    business_type TEXT NOT NULL,
+    owner_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT, business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name TEXT NOT NULL, sort_order INTEGER DEFAULT 0

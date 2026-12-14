@@ -192,6 +192,7 @@
 }
 .ordexra-auth .su-review-details dt { color: var(--muted); font-size: .8rem; }
 .ordexra-auth .su-review-details dd { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.ordexra-auth .su-btn:disabled { opacity: .65; cursor: wait; transform: none; }
 .ordexra-auth :is(.su-actions,.su-done__actions) { margin-top: 18px; flex-direction: row; flex-wrap: wrap; gap: 9px; }
 .ordexra-auth .su-btn { border-radius: 9px; min-height: 49px; padding: 8px 15px; line-height: 1.25; font-size: .89rem; }
 .ordexra-auth .su-btn--primary { background: var(--accent); color: #101820; box-shadow: none; }

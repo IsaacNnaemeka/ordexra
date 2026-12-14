@@ -38,14 +38,14 @@ const steps = [
 const questions = [
   ["What is Ordexra?", "Ordexra is a commerce platform for business pages, customer orders, service requests and the tools teams use to manage them."],
   ["Who can use Ordexra?", "The current demos cover restaurants, retailers, hotels and service businesses. Fashion, beauty and small businesses can explore the storefront or service-page examples."],
-  ["Can I create an online store?", "The retail demo shows a shareable product storefront and a dashboard for managing its catalogue. Account creation is currently a demonstration."],
+  ["Can I create an online store?", "Choose Shop or retail when registering to open a dashboard for your business. The sample storefront shows what customers see."],
   ["Can restaurants use Ordexra for digital menus?", "Yes. The restaurant demo supports a QR-linked menu, table-specific ordering and order status tracking."],
   ["Can service providers accept bookings?", "The service demo accepts customer requests. Scheduled appointments and availability calendars are shown as a product preview."],
   ["Can hotels use Ordexra?", "The hotel demo supports room-specific links, room-service orders and guest requests such as housekeeping."],
   ["Can customers place orders online?", "Yes. Customers can browse items, submit an order and view its status in the demo."],
   ["Does Ordexra support digital payments?", "The current checkout simulates digital payment outcomes and includes a pay-later option. It does not charge customers."],
   ["Do I need to build my own website?", "The demo business pages are shareable directly, so customers can open a page without a separate business website."],
-  ["How do I get started?", "Use Get Started to see the signup demo, or open a sample business page to try the customer experience."],
+  ["How do I get started?", "Use Get Started to register a business and open its dashboard, or try a sample business page to see the customer experience."],
 ];
 const paths = {
   arrow: "M4 12h15m-6-6 6 6-6 6", diagonal: "M6 18 18 6M7 6h11v11", down: "m6 9 6 6 6-6",

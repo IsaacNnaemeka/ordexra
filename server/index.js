@@ -15,6 +15,44 @@ const emit = (businessId, resource = "business") => clients.forEach((client) => 
 });
 const requireBusiness = (value) => getBusiness(value) || getBusinessById(value);
 
+const registrationTypes = new Map([
+  ["Food and drink", "restaurant"],
+  ["Shop or retail", "retail"],
+  ["Salon or spa", "service"],
+  ["Hotel or stays", "hotel"],
+  ["Services or repairs", "service"],
+  ["Events or other", "service"],
+]);
+const defaultStations = {
+  restaurant: ["Kitchen", "Bar", "Counter"],
+  retail: ["Online", "Packing"],
+  hotel: ["Front desk", "Kitchen", "Housekeeping"],
+  service: ["Counter"],
+};
+
+const registerBusiness = db.transaction(({ requestId, businessType, name, ownerName, email, phone }) => {
+  const existing = db.prepare(`SELECT r.*, b.name, b.slug, b.type FROM business_registrations r
+    JOIN businesses b ON b.id = r.business_id WHERE r.request_id = ?`).get(requestId);
+  if (existing) {
+    if (existing.name !== name || existing.business_type !== businessType || existing.owner_name !== ownerName || existing.email !== email || existing.phone !== phone) return null;
+    return { created: false, slug: existing.slug, type: existing.type };
+  }
+
+  const type = registrationTypes.get(businessType);
+  const slugBase = name.normalize("NFKD").toLowerCase().replace(/\p{Mark}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70).replace(/-$/, "") || "business";
+  let slug = slugBase;
+  for (let suffix = 2; getBusiness(slug); suffix++) slug = `${slugBase}-${suffix}`;
+
+  const initials = name.split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join("").toUpperCase();
+  const { lastInsertRowid: businessId } = db.prepare(`INSERT INTO businesses
+    (slug, name, type, initials, accent, stations) VALUES (?, ?, ?, ?, ?, ?)`)
+    .run(slug, name, type, initials, "#184a39", JSON.stringify(defaultStations[type]));
+  db.prepare(`INSERT INTO business_registrations (business_id, request_id, business_type, owner_name, email, phone)
+    VALUES (?, ?, ?, ?, ?, ?)`).run(businessId, requestId, businessType, ownerName, email, phone);
+  db.prepare("INSERT INTO tables_or_rooms (business_id,label,code) VALUES (?, ?, ?)").run(businessId, "General", `${slug}-1`);
+  return { created: true, slug, type };
+});
+
 app.get("/api/health", (_req,res) => res.json({ok:true,database:"sqlite"}));
 app.get("/api/events", (req,res) => {
   res.set({"Content-Type":"text/event-stream","Cache-Control":"no-cache","Connection":"keep-alive"}); res.flushHeaders();
@@ -23,6 +61,26 @@ app.get("/api/events", (req,res) => {
   req.on("close", () => { clearInterval(heartbeat); clients.delete(client); });
 });
 app.get("/api/businesses/:slug", (req,res) => { const row=getBusiness(req.params.slug); row ? res.json(businessView(row)) : res.status(404).json({error:"Business not found"}); });
+app.post("/api/businesses", (req, res) => {
+  const field = (key) => typeof req.body?.[key] === "string" ? req.body[key].trim() : "";
+  const requestId = field("requestId");
+  const businessType = field("businessType");
+  const name = field("name");
+  const ownerName = field("ownerName");
+  const email = field("email").toLowerCase();
+  const phone = field("phone").replace(/[\s().-]/g, "");
+
+  if (!/^[a-f0-9]{32}$/i.test(requestId) || !registrationTypes.has(businessType) || !name || name.length > 120 || !ownerName || ownerName.length > 120) {
+    return res.status(400).json({ error: "Choose a business type and enter a business name and owner name of up to 120 characters each." });
+  }
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+234\d{7,12}$/.test(phone)) {
+    return res.status(400).json({ error: "Enter a valid email address and phone number." });
+  }
+  const result = registerBusiness.immediate({ requestId, businessType, name, ownerName, email, phone });
+  if (!result) return res.status(409).json({ error: "This registration request was already used for different details." });
+  const { created, slug, type } = result;
+  return res.status(created ? 201 : 200).json({ slug, type });
+});
 app.get("/api/businesses/:slug/catalogue", (req,res) => { const row=getBusiness(req.params.slug); row ? res.json(catalogueView(row.id)) : res.status(404).json({error:"Business not found"}); });
 app.patch("/api/admin/businesses/:id", (req,res) => {
   const row=getBusinessById(req.params.id); if(!row) return res.status(404).json({error:"Business not found"});

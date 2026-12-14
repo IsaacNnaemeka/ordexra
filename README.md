@@ -10,7 +10,7 @@ This is a functional prototype, not a production service:
 
 - Customer orders and service requests are saved to a local SQLite database. Test data persists between runs.
 - Payments are simulated. The app does not connect to Paystack, Monnify, or another payment provider and does not charge money.
-- Login and signup are front-end demonstrations only. There is no server-side authentication or account creation, and dashboard routes are not protected.
+- Signup saves business registrations and owner contact details in local SQLite and opens the new business dashboard. Login is still a front-end demonstration. Dashboards are publicly reachable in this prototype and there is no authenticated owner account.
 - Some dashboard controls and integrations are illustrative and may not save changes.
 - Use only the supplied sample businesses and test data. Do not enter real customer, payment, or business information.
 
