@@ -4,10 +4,12 @@ export async function apiRequest(path, options = {}) {
   };
   const configuredBase = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
   let response = await fetch(`${configuredBase || "/api"}${path}`, requestOptions);
+  if (response.status === 204) return null;
   let contentType = response.headers.get("content-type") || "";
   if (!configuredBase && !contentType.includes("application/json")) {
     const directBase = `${window.location.protocol}//${window.location.hostname}:3001/api`;
     response = await fetch(`${directBase}${path}`, requestOptions);
+    if (response.status === 204) return null;
     contentType = response.headers.get("content-type") || "";
   }
   if (!contentType.includes("application/json")) {
@@ -17,13 +19,15 @@ export async function apiRequest(path, options = {}) {
   }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || `Request failed (${response.status})`);
+    throw Object.assign(new Error(body.error || `Request failed (${response.status})`), { status: response.status });
   }
-  return response.status === 204 ? null : response.json();
+  return response.json();
 }
 
 export const api = {
   registerBusiness: (body) => apiRequest("/businesses", { method: "POST", body: JSON.stringify(body) }),
+  login: (body) => apiRequest("/auth/login", { method: "POST", body: JSON.stringify(body) }),
+  logout: () => apiRequest("/auth/logout", { method: "POST" }),
   business: (slug) => apiRequest(`/businesses/${encodeURIComponent(slug)}`),
   catalogue: (slug) => apiRequest(`/businesses/${encodeURIComponent(slug)}/catalogue`),
   adminOrders: (id) => apiRequest(`/admin/orders?businessId=${encodeURIComponent(id)}`),
