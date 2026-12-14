@@ -6,3 +6,4 @@ dist/
 .DS_Store
 server/*.db*
 server/data/*.db*
+Ordexra/
