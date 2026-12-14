@@ -4,6 +4,7 @@ import {QRCodeSVG} from "qrcode.react";
 import {Icon} from "./Icons";
 import {
   getBusinessRecord,
+  logoutBusiness,
   makeCustomerUrl,
   saveBusiness,
   subscribeToBusiness,
@@ -112,7 +113,11 @@ export default function QRBusinessDashboard({ type }) {
   const [dataError, setDataError] = useState("");
   useEffect(() => {
     let active=true;
-    getBusinessRecord(slug).then((latest)=>{if(!active)return; setBusiness(latest);setName(latest.name);setOpen(latest.isOpen);setOrders(latest.orders);setItems(latest.catalogue);setCodes(latest.codes.map(code=>code.label));setDataError("");}).catch((error)=>setDataError(error.message));
+    getBusinessRecord(slug).then((latest)=>{if(!active)return; setBusiness(latest);setName(latest.name);setOpen(latest.isOpen);setOrders(latest.orders);setItems(latest.catalogue);setCodes(latest.codes.map(code=>code.label));setDataError("");}).catch((error) => {
+      if (!active) return;
+      if (error.status === 401) window.location.replace("/login");
+      else setDataError(error.message);
+    });
     return ()=>{active=false;};
   }, [slug]);
   useEffect(() => {
@@ -144,6 +149,7 @@ export default function QRBusinessDashboard({ type }) {
     setPage(nextPage);
     setMore(false);
   };
+  const logOut = () => logoutBusiness().catch((error) => setDataError(error.message));
 
   return (
     <div className="bd">
@@ -156,7 +162,7 @@ export default function QRBusinessDashboard({ type }) {
             {id === "orders" && newCount > 0 && <em>{newCount}</em>}
           </button>
         ))}
-        <button className="bd-nav-item bd-logout" onClick={() => location.assign("/login")}>
+        <button className="bd-nav-item bd-logout" onClick={logOut}>
           <span><Icon name="logout" /></span>Log out
         </button>
         <div className="bd-sidebar-help">
@@ -199,7 +205,7 @@ export default function QRBusinessDashboard({ type }) {
               <span><Icon name={icon} /></span>{label}
             </button>
           ))}
-          <button className="bd-logout" onClick={() => location.assign("/login")}>
+          <button className="bd-logout" onClick={logOut}>
             <span><Icon name="logout" /></span>Log out
           </button>
         </div>
