@@ -110,6 +110,8 @@
 .ox-alt { background: var(--ox-alt); border-block: 1px solid var(--ox-line); }
 .ox-heading { margin-bottom: clamp(24px,4vw,46px); max-width: 810px; }
 .ox-heading h2 { margin-top: 8px; }
+.ox-heading-description { max-width: 60ch; margin-top: 14px; color: var(--ox-muted); }
+.ox-page .ox-tabs-heading { margin-bottom: 10px; font-size: 1rem; line-height: 1.35; letter-spacing: normal; }
 .ox-four, .ox-three, .ox-industry-grid { display: grid; gap: 12px; }
 .ox-capability, .ox-scale-card, .ox-industry { background: var(--ox-panel); border: 1px solid var(--ox-line); border-radius: 16px; min-width: 0; }
 .ox-capability, .ox-scale-card { padding: clamp(15px, 2vw, 23px); }

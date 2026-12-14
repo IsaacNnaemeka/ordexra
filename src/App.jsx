@@ -66,8 +66,10 @@ function Logo() {
 function Button({ children, to = "/signup", variant = "primary" }) {
   return <a className={`ox-button ox-${variant}`} href={to}>{children}<Icon name="arrow" size={16} /></a>;
 }
-function Heading({ label, children }) {
-  return <div className="ox-heading"><p className="ox-eyebrow">{label}</p><h2>{children}</h2></div>;
+function Heading({ label, children, description }) {
+  return <div className="ox-heading"><p className="ox-eyebrow">{label}</p><h2>{children}</h2>
+    {description && <p className="ox-heading-description">{description}</p>}
+  </div>;
 }
 function Nav({ dark, toggleTheme }) {
   const [open, setOpen] = useState(false);
@@ -223,8 +225,11 @@ function Experience({ selected, select }) {
   }
 
   return <section className="ox-section ox-alt" id="experience"><div className="ox-wrap">
-    <Heading label="PRODUCT EXAMPLES">Different businesses. One connected commerce experience.</Heading>
-    <div className="ox-tabs" role="tablist" aria-label="Industry examples">{industries.map((item, index) => <button key={item.tab} ref={(node) => { tabs.current[index] = node; }} type="button" role="tab" id={`ox-tab-${index}`} aria-controls={`ox-panel-${index}`} aria-selected={selected === index} tabIndex={selected === index ? 0 : -1} onClick={() => select(index)} onKeyDown={(event) => navigate(event, index)}>{item.tab}</button>)}</div>
+    <Heading label="PRODUCT EXAMPLES" description="Open a sample business as a customer. Browse what it offers and try the ordering or request flow with sample details.">
+      Different businesses. One connected commerce experience.
+    </Heading>
+    <h3 className="ox-tabs-heading" id="ox-tabs-heading">Select a business niche to see what your customers see.</h3>
+    <div className="ox-tabs" role="tablist" aria-labelledby="ox-tabs-heading">{industries.map((item, index) => <button key={item.tab} ref={(node) => { tabs.current[index] = node; }} type="button" role="tab" id={`ox-tab-${index}`} aria-controls={`ox-panel-${index}`} aria-selected={selected === index} tabIndex={selected === index ? 0 : -1} onClick={() => select(index)} onKeyDown={(event) => navigate(event, index)}>{item.tab}</button>)}</div>
     {industries.map((item, index) => <div key={item.tab} className="ox-experience" role="tabpanel" id={`ox-panel-${index}`} aria-labelledby={`ox-tab-${index}`} hidden={selected !== index}>
       {selected === index && <>
         <div className="ox-experience-copy"><p className="ox-eyebrow">{industry.name}</p><h3>{industry.title}</h3><p>{industry.description}</p>
