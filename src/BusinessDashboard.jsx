@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "./Icons";
 import {
   getBusinessRecord,
+  logoutBusiness,
   makeCustomerUrl,
   saveBusiness,
   subscribeToBusiness,
@@ -789,7 +790,11 @@ export default function BusinessDashboard() {
       if (!active) return;
       setBusiness(latest); setName(latest.name); setAccent(latest.accent); setIsOpen(latest.isOpen);
       setOrders(latest.orders); setItems(latest.catalogue); setCodes(latest.codes); setDataError("");
-    }).catch((error)=>setDataError(error.message));
+    }).catch((error) => {
+      if (!active) return;
+      if (error.status === 401) window.location.replace("/login");
+      else setDataError(error.message);
+    });
     return () => { active = false; };
   }, [businessSlug]);
   useEffect(() => {
@@ -828,7 +833,7 @@ export default function BusinessDashboard() {
     setMore(false);
   };
   const logOut = () => {
-    window.location.assign("/login");
+    logoutBusiness().catch((error) => setDataError(error.message));
   };
 
   return (
