@@ -24,6 +24,15 @@ db.exec(`
     email TEXT NOT NULL,
     phone TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS business_credentials (
+    business_id INTEGER PRIMARY KEY REFERENCES business_registrations(business_id) ON DELETE CASCADE,
+    password_hash TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS business_sessions (
+    token_hash TEXT PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES business_registrations(business_id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT, business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name TEXT NOT NULL, sort_order INTEGER DEFAULT 0
