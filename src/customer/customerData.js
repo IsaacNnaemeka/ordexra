@@ -4,6 +4,14 @@ const PUBLIC_BASE_URL = (import.meta.env.VITE_PUBLIC_BASE_URL || window.location
 export const getBusiness = api.business;
 export const getCatalogue = api.catalogue;
 export const getAdminOrders = api.adminOrders;
+export function businessDashboardUrl({ type, slug }) {
+  const dashboard = ["hotel", "retail"].includes(type) ? `/dashboard/${type}` : "/dashboard";
+  return `${dashboard}?${new URLSearchParams({ business: slug })}`;
+}
+export async function logoutBusiness() {
+  await api.logout();
+  window.location.assign("/login");
+}
 export async function getBusinessRecord(slug) {
   const business = await getBusiness(slug);
   const [catalogue, orders] = await Promise.all([getCatalogue(slug), getAdminOrders(business.id)]);
