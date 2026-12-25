@@ -1,6 +1,6 @@
-import BrandLogo from "./BrandLogo.jsx";
 import React,{useEffect,useState} from "react";
 import {QRCodeSVG} from "qrcode.react";
+import { useLocation, useNavigate, useOutlet } from "react-router-dom";
 import {Icon} from "./Icons";
 import {
   getBusinessRecord,
@@ -8,20 +8,22 @@ import {
   makeCustomerUrl,
   saveBusiness,
   subscribeToBusiness,
-  updateMenuItem,
   updateOrderStatus,
+  orderKey,
+  canMarkPaid,
 } from "./customer/customerData";
 import { QR_DASHBOARD_DATA as DATA } from "./customer/demoData";
+import LiveOrders, { LiveOrderSearch } from "./LiveOrders.jsx";
+import DashboardCatalogue from "./DashboardCatalogue.jsx";
+import DashboardTheme from "./DashboardTheme.jsx";
+import DashboardSidebar from "./DashboardSidebar.jsx";
+import { StorefrontNavLink } from "./StorefrontOverview.jsx";
+import { useOrdexraTheme } from "./useOrdexraTheme.js";
 import "./BusinessDashboard.css";
 
-const COLS=[["new","New"],["preparing","In progress"],["ready","Ready"],["done","Done"]];
-const NEXT={new:"preparing",preparing:"ready",ready:"done"};
-const ACTION={new:"Accept",preparing:"Mark ready",ready:"Complete"};
 const money=n=>`₦${n.toLocaleString("en-NG")}`;
-function Toggle({on,onChange,label}){return <button type="button" role="switch" aria-checked={on} aria-label={label} className={`bd-toggle${on?" is-on":""}`} onClick={()=>onChange(!on)}><i/></button>}
-function Board({orders,setOrders,cfg}){const [station,setStation]=useState("All"),[active,setActive]=useState("new");const filtered=orders.filter(o=>station==="All"||o.station===station);const patch=(id,p)=>setOrders(c=>c.map(o=>o.id===id?{...o,...p}:o));return <><div className="bd-toolbar"><div className="bd-chips">{["All",...cfg.stations].map(s=><button key={s} className={`bd-chip${station===s?" is-on":""}`} onClick={()=>setStation(s)}>{s}</button>)}</div><button className="bd-ghost"><Icon name="bell" size={16}/>Sound on</button></div><Explainer><b>Requests arrive from your QR codes</b><span>Each request shows where the customer scanned, so it reaches the right team.</span></Explainer><div className="bd-status-tabs">{COLS.map(([k,l])=><button key={k} className={`bd-status-tab status-${k}${active===k?" is-on":""}`} onClick={()=>setActive(k)}><span>{l}</span><b>{filtered.filter(o=>o.status===k).length}</b></button>)}</div><div className="bd-board">{COLS.map(([k,l])=><section key={k} className={`bd-column status-${k}${active===k?" is-mobile-active":""}`}><h3><span className="bd-status-heading"><i/>{l}</span><span className="bd-count">{filtered.filter(o=>o.status===k).length}</span></h3>{filtered.filter(o=>o.status===k).map(o=><article key={o.id} className={`bd-order${k==="new"?" is-fresh":""}`}><header><b>#{o.id}</b><span className="bd-location"><Icon name="qr" size={14}/>{o.loc}</span></header><ul>{o.items.map(x=><li key={x}>{x}</li>)}</ul><footer><span className={`bd-pill ${o.pay}`}>{o.pay==="paid"?`Paid · ${o.method}`:`Unpaid · ${o.method}`}</span><span>{o.station}</span></footer>{NEXT[k]&&<div className="bd-order-actions"><button className="bd-button" onClick={()=>patch(o.id,{status:NEXT[k]})}>{ACTION[k]}</button>{o.pay==="unpaid"&&<button className="bd-ghost" onClick={()=>patch(o.id,{pay:"paid"})}>Mark paid</button>}</div>}</article>)}</section>)}</div></>}
+function Toggle({ on, onChange, label, disabled }){return <button type="button" role="switch" aria-checked={on} aria-label={label} className={`bd-toggle${on?" is-on":""}`} disabled={disabled} onClick={() => onChange(!on)}><i/></button>}
 function Explainer({children}){return <div className="bd-qr-explainer"><Icon name="qr" size={28}/><div>{children}</div></div>}
-function Catalogue({items,setItems,type}){const change=(i,p)=>setItems(c=>c.map((x,n)=>n===i?{...x,...p}:x));return <><div className="bd-toolbar"><p className="bd-muted-copy">Customers see these after scanning a QR code.</p><label className="bd-button">Import from photo<input hidden type="file" accept="image/*"/></label></div><div className="bd-list">{items.map((x,i)=><div key={x.name} className={`bd-item${x.sold?" is-sold":""}`}><div className="bd-product-icon">{x.image?<img src={x.image} alt=""/>:<Icon name={type==="hotel"?"bell":"catalogue"}/>}</div><div className="bd-grow"><b>{x.name}</b><small>{x.cat}{x.stock!=null?` · ${x.stock} in stock`:" · Available on guest page"}</small><label className="bd-price-label">Price<input className="bd-price" type="number" value={x.price} onChange={e=>change(i,{price:+e.target.value})}/></label></div><label className="bd-switch-row">{x.sold?"Unavailable":"Available"}<Toggle on={!x.sold} onChange={v=>change(i,{sold:!v})} label={x.name}/></label></div>)}</div></>}
 function Codes({ codes, setCodes, type, slug }) {
   const [label, setLabel] = useState("");
   const add = () => {
@@ -77,7 +79,27 @@ function Rooms({ slug }) {
   );
 }
 function Inventory({items}){return <div className="bd-list">{items.map(x=><div className="bd-item" key={x.name}><div className="bd-product-icon"><img src={x.image} alt=""/></div><div className="bd-grow"><b>{x.name}</b><small>{x.cat} · QR catalogue active</small></div><b className={x.stock<5?"bd-stock-low":""}>{x.stock} units</b></div>)}</div>}
-function Payments({orders,setOrders}){return <><div className="bd-cards-two"><div className="bd-card"><b>Paystack</b><small>Connected to QR checkout</small><button className="bd-ghost">Manage</button></div><div className="bd-card"><b>Offline payments</b><small>Record cash, POS and room-bill payments.</small><button className="bd-button">Configure</button></div></div><div className="bd-list">{orders.map(o=><div className="bd-item" key={o.id}><div className="bd-grow"><b>#{o.id} · {o.loc}</b><small>{o.method}</small></div><b>{money(o.total)}</b>{o.pay==="paid"?<span className="bd-pill paid">Paid</span>:<button className="bd-button" onClick={()=>setOrders(c=>c.map(x=>x.id===o.id?{...x,pay:"paid"}:x))}>Mark paid</button>}</div>)}</div></>}
+function Payments({ orders, onPatchOrder }) {
+  return (
+    <>
+      <div className="bd-cards-two">
+        <div className="bd-card"><b>Offline payments</b><small>Record payments received in person.</small></div>
+        <div className="bd-card"><b>Online payments</b><small>Provider setup is pending.</small></div>
+      </div>
+      <div className="bd-list">
+        {orders.map(order => (
+          <div className="bd-item" key={orderKey(order)}>
+            <div className="bd-grow"><b>#{order.id} · {order.loc}</b><small>{order.method}</small></div>
+            <b>{money(order.total)}</b>
+            {canMarkPaid(order)
+              ? <button className="bd-button" onClick={() => onPatchOrder(order, { paymentStatus: "paid" })}>Mark paid</button>
+              : <span className={`bd-pill ${order.pay}`}>{order.pay}</span>}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
 function Reports({orders,type}){const sales=orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0);return <><div className="bd-cards-three"><div className="bd-card"><small>QR requests</small><strong>{orders.length}</strong></div><div className="bd-card"><small>QR revenue</small><strong>{money(sales)}</strong></div><div className="bd-card"><small>Top scan source</small><strong>{type==="hotel"?"Room 101":"Website QR"}</strong></div></div><div className="bd-card"><h3>Scan conversion</h3>{[["Scans",82],["Orders",58],["Paid",44]].map(([n,v])=><div className="bd-horizontal-bar" key={n}><span>{n}</span><i style={{width:`${v}%`}}/><em>{v}</em></div>)}</div></>}
 function Team({type}){const people=type==="hotel"?[["Amaka Obi","Front desk"],["Tunde Bello","Housekeeping"],["Ife Daniels","Kitchen"]]:[["Amaka Obi","Owner"],["Tunde Bello","Packing"],["Ife Daniels","Shop floor"]];return <div className="bd-list">{people.map(p=><div className="bd-item" key={p[0]}><div className="bd-product-icon">{p[0][0]}</div><div className="bd-grow"><b>{p[0]}</b><small>Receives QR requests for {p[1]}</small></div><span className="bd-pill paid">Active</span></div>)}</div>}
 function Settings({ name, setName, type, slug }) {
@@ -99,18 +121,28 @@ function Settings({ name, setName, type, slug }) {
 }
 
 export default function QRBusinessDashboard({ type }) {
+  const [dark, toggleTheme] = useOrdexraTheme();
+  const { search } = useLocation();
+  const navigate = useNavigate();
   const cfg = DATA[type];
-  const businessSlug = new URLSearchParams(window.location.search).get("business");
+  const businessSlug = new URLSearchParams(search).get("business");
   const slug = businessSlug || (type === "hotel" ? "azure-palm-hotel" : "mode-and-co");
   const [business, setBusiness] = useState(null);
-  const [page, setPage] = useState("orders");
+  const [section, setPage] = useState("orders");
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState(business?.isOpen ?? true);
   const [name, setName] = useState(businessSlug ? "" : cfg.name);
   const [orders, setOrders] = useState([]);
+  const [orderQuery, setOrderQuery] = useState("");
   const [items, setItems] = useState([]);
   const [codes, setCodes] = useState([]);
   const [dataError, setDataError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const storefront = useOutlet({
+    business: business?.slug === slug ? business : null, items, orders, error: dataError,
+    retry: () => { setDataError(""); setLoadAttempt(value => value + 1); },
+  });
+  const page = storefront ? "storefront" : section;
   useEffect(() => {
     let active=true;
     getBusinessRecord(slug).then((latest)=>{if(!active)return; setBusiness(latest);setName(latest.name);setOpen(latest.isOpen);setOrders(latest.orders);setItems(latest.catalogue);setCodes(latest.codes.map(code=>code.label));setDataError("");}).catch((error) => {
@@ -119,7 +151,7 @@ export default function QRBusinessDashboard({ type }) {
       else setDataError(error.message);
     });
     return ()=>{active=false;};
-  }, [slug]);
+  }, [slug, loadAttempt]);
   useEffect(() => {
     if (!business) return undefined;
     return subscribeToBusiness(business.id, async () => {
@@ -141,39 +173,42 @@ export default function QRBusinessDashboard({ type }) {
       }
     });
   }, [business, slug]);
-  const setServerOrders=(updater)=>setOrders((current)=>{const next=typeof updater==="function"?updater(current):updater;next.forEach((order)=>{const old=current.find(x=>x.id===order.id);if(old&&(old.status!==order.status||old.pay!==order.pay))updateOrderStatus(order,{status:order.status,paymentStatus:order.pay}).catch((error)=>setDataError(error.message));});return next;});
-  const setServerItems=(updater)=>setItems((current)=>{const next=typeof updater==="function"?updater(current):updater;next.forEach((item)=>{const old=current.find(x=>x.id===item.id);if(old&&JSON.stringify(old)!==JSON.stringify(item))updateMenuItem(item.id,item).catch((error)=>setDataError(error.message));});return next;});
-  const title = cfg.nav.find(([id]) => id === page)?.[1] ?? "Live requests";
+  const patchOrder = async (order, patch) => {
+    const saved = await updateOrderStatus(order, patch);
+    setOrders(current => current.map(item => orderKey(item) === orderKey(saved) ? saved : item));
+  };
+  const addOrder = (order) => {
+    setOrderQuery("");
+    setOrders(current => [order, ...current.filter(item => orderKey(item) !== orderKey(order))]);
+  };
+  const title = storefront ? "Storefront" : cfg.nav.find(([id]) => id === page)?.[1] ?? "Live requests";
   const newCount = orders.filter((order) => order.status === "new").length;
   const go = (nextPage) => {
     setPage(nextPage);
     setMore(false);
+    if (storefront) navigate({ pathname: ".", search });
   };
   const logOut = () => logoutBusiness().catch((error) => setDataError(error.message));
 
   return (
-    <div className="bd">
-      <aside className="bd-sidebar">
-        <a className="bd-logo" href="/"><BrandLogo dark /></a>
+    <div className="bd" data-theme={dark ? "dark" : "light"}>
+      <DashboardSidebar dark={dark} toggleTheme={toggleTheme} logOut={logOut}
+        help={<><span>QR-first workspace</span><b>Every scan becomes an actionable request.</b></>}>
         {cfg.nav.map(([id, label, icon]) => (
-          <button key={id} className={`bd-nav-item${page === id ? " is-on" : ""}`} onClick={() => go(id)}>
+          <button type="button" key={id} className={`bd-nav-item${page === id ? " is-on" : ""}`} onClick={() => go(id)}
+            aria-label={id === "orders" && newCount > 0 ? `${label}, ${newCount} new` : label}
+            aria-current={page === id ? "page" : undefined} title={label}>
             <span><Icon name={icon} /></span>
-            {label}
+            <span className="bd-nav-text">{label}</span>
             {id === "orders" && newCount > 0 && <em>{newCount}</em>}
           </button>
         ))}
-        <button className="bd-nav-item bd-logout" onClick={logOut}>
-          <span><Icon name="logout" /></span>Log out
-        </button>
-        <div className="bd-sidebar-help">
-          <span>QR-first workspace</span>
-          <b>Every scan becomes an actionable request.</b>
-          <a href="mailto:hello@chopfast.co">Get support</a>
-        </div>
-      </aside>
+        <StorefrontNavLink search={search} sidebar />
+      </DashboardSidebar>
       <div className="bd-main">
         <header className="bd-topbar">
-          <b>{name}</b>
+          <h1 className="bd-page-title">{title}</h1>
+          {page === "orders" && <LiveOrderSearch value={orderQuery} onChange={setOrderQuery} />}
           <div className="bd-top-actions">
             <button className="bd-icon-button"><Icon name="bell" size={18} /></button>
             <label className="bd-open-status">
@@ -184,15 +219,17 @@ export default function QRBusinessDashboard({ type }) {
           </div>
         </header>
         <main className="bd-page">
-          <h1>{title}</h1>
-          {dataError && <p className="bd-note" role="alert">{dataError}</p>}
-          {!open && <p className="bd-note">Your QR customer page is paused.</p>}
-          {page === "orders" && <Board orders={orders} setOrders={setServerOrders} cfg={businessSlug ? { stations: business?.stations ?? [] } : cfg} />}
-          {page === "catalogue" && <Catalogue items={items} setItems={setServerItems} type={type} />}
+          {!storefront && dataError && <p className="bd-note" role="alert">{dataError}</p>}
+          {!storefront && !open && <p className="bd-note">Your QR customer page is paused.</p>}
+          {storefront}
+          {page === "orders" && <LiveOrders dark={dark} business={business} orders={orders} items={items} onPatch={patchOrder} onAdd={addOrder}
+            query={orderQuery} onCatalogue={() => go("catalogue")} />}
+          {page === "catalogue" && <DashboardCatalogue businessId={business?.id} items={items}
+            setItems={setItems} Toggle={Toggle} type={type} />}
           {page === "qr" && <Codes codes={codes} setCodes={setCodes} type={type} slug={slug} />}
           {page === "rooms" && <Rooms slug={slug} />}
           {page === "inventory" && <Inventory items={items} />}
-          {page === "payments" && <Payments orders={orders} setOrders={setServerOrders} />}
+          {page === "payments" && <Payments orders={orders} onPatchOrder={(order, patch) => patchOrder(order, patch).catch(error => setDataError(error.message))} />}
           {page === "reports" && <Reports orders={orders} type={type} />}
           {page === "team" && <Team type={type} />}
           {page === "settings" && <Settings name={name} setName={setName} type={type} slug={slug} />}
@@ -205,6 +242,8 @@ export default function QRBusinessDashboard({ type }) {
               <span><Icon name={icon} /></span>{label}
             </button>
           ))}
+          <StorefrontNavLink search={search} onClick={() => setMore(false)} />
+          <DashboardTheme dark={dark} onToggle={toggleTheme} />
           <button className="bd-logout" onClick={logOut}>
             <span><Icon name="logout" /></span>Log out
           </button>
@@ -217,7 +256,7 @@ export default function QRBusinessDashboard({ type }) {
             {label.replace("Live ", "")}
           </button>
         ))}
-        <button className={cfg.nav.slice(4).some(([id]) => id === page) ? "is-on" : ""} onClick={() => setMore((value) => !value)}>
+        <button className={storefront || cfg.nav.slice(4).some(([id]) => id === page) ? "is-on" : ""} onClick={() => setMore((value) => !value)}>
           <span><Icon name="more" /></span>More
         </button>
       </nav>
