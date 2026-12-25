@@ -1,6 +1,6 @@
-# ScanServe
+# Ordexra
 
-ScanServe is a React and Express prototype for QR-based ordering, service requests, and business dashboards.
+Ordexra is a React and Express application for QR-based ordering, service requests, and business dashboards.
 
 ## Project status
 
@@ -8,20 +8,21 @@ The visual design, sample businesses, catalogue content, prices, and images are 
 
 This is a functional prototype, not a production service:
 
-- Customer orders and service requests are saved to a local SQLite database. Test data persists between runs.
+- Customer orders and service requests are saved to PostgreSQL and persist between runs.
 - Payments are simulated. The app does not connect to Paystack, Monnify, or another payment provider and does not charge money.
-- Signup stores a business registration and password hash in SQLite. Owners can sign in with their registered email and password to open their dashboard. Seeded demo dashboards stay public. Registrations created before password collection need credential enrollment before they can sign in.
+- Signup stores a business registration and password hash in PostgreSQL. Owners can sign in to open their dashboard. Seeded demo dashboards can be opened when local demo mode is enabled.
 - Some dashboard controls and integrations are illustrative and may not save changes.
 - Use only the supplied sample businesses and test data. Do not enter real customer, payment, or business information.
 
 ## Run it locally
 
-Use Node.js 22 or newer and npm. From a terminal:
+Use Node.js 22 or newer, npm, and a running PostgreSQL server. Create a local `.env` file with `DATABASE_URL` before running the migration:
 
 ```bash
 git clone <repository-url>
 cd <repository-folder>
 npm ci
+npm run db:migrate
 npm run dev:all
 ```
 
@@ -32,13 +33,13 @@ npm run dev:all
 
 Keep the terminal running while you use the app. Running only `npm run dev` starts the website without the API, so customer pages and dashboards that load data will not work.
 
-The API creates and seeds `server/data/scanserve.db` on first start. The database is local and is excluded from Git. To discard local test changes and restore the sample data, stop the app and run:
+Start your local PostgreSQL server and set `DATABASE_URL` in the ignored `.env` file before running migrations. The API uses this existing database and preserves its records. For a new development database, optionally add the sample businesses:
 
 ```bash
 npm run seed
 ```
 
-This command **deletes the current local demo data** before reseeding it.
+Set `ENABLE_LOCAL_DEMOS=true` in the local environment to open seeded demo dashboards without signing in. Set `DEV_WEB_PORT` or `PORT` to change the website or API port, respectively.
 
 ## Try the sample flows
 
@@ -56,14 +57,14 @@ The core customer-to-business flow is:
 1. A customer opens a QR-linked page. The table, room, or counter is read from the URL.
 2. They browse the business catalogue, add items, and place an order, or submit a service request.
 3. Checkout can use a simulated payment outcome or the pay-later option. No real payment is made.
-4. The API saves the order or request in SQLite and notifies the relevant dashboard.
+4. The API saves the order or request in PostgreSQL and notifies the relevant dashboard.
 5. Staff update its status through **New → In progress → Ready → Done**. The customer can track status and see their recent records.
 
 For a step-by-step test checklist, see [TESTING.md](./TESTING.md).
 
 ## Dashboards
 
-These are demo routes and currently do not require a real account:
+These sample dashboard routes are available when local demo mode is enabled:
 
 | Dashboard | Route | Main areas |
 | --- | --- | --- |
@@ -80,7 +81,7 @@ The salon/service sample has a customer page at `/s/june-hair-studio`; there is 
 | `npm run dev:all` | Starts the website and API for local development |
 | `npm run dev` | Starts only the Vite website |
 | `npm run dev:server` | Starts only the API |
-| `npm run seed` | Resets and reseeds the local SQLite database |
+| `npm run seed` | Adds sample businesses to the configured PostgreSQL database |
 | `npm run build` | Builds the production frontend into `dist/` |
 | `npm run preview` | Previews the built frontend locally |
 
