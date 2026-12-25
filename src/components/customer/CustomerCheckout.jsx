@@ -14,7 +14,9 @@ export default function CustomerCheckout({ business, cart, locationLabel, onBack
   const submit=async(event)=>{event.preventDefault();setBusy(true);setNotice("");try{
     saveCustomerProfile({name:name.trim(),phone:phone.trim(),address:address.trim()});
     let paymentResult={status:"unpaid",reference:null,message:"Payment due on fulfilment"};
-    if(payment!=="later") paymentResult=await runTestPayment({outcome,amount:cart.total});
+    if(payment!=="later") paymentResult=await runTestPayment({
+      outcome, businessSlug: business.slug, items: cart.items, method: payment === "card" ? "Test card" : "Test transfer",
+    });
     if(paymentResult.status==="failed"){setNotice("Test payment failed. Retry, or choose pay later.");return;}
     await onSubmit({customer:{name:name.trim(),phone:phone.trim()},customerName:name.trim(),customerPhone:phone.trim(),fulfillment,address:needsAddress?address.trim():"",details:[fulfillment,needsAddress&&address.trim(),notes.trim()].filter(Boolean).join(" · "),notes:notes.trim(),paymentMethod:payment==="later"?"Pay on delivery / pickup":payment==="card"?"Test card":"Test transfer",method:payment==="later"?"Pay later":payment==="card"?"Test card":"Test transfer",paymentStatus:paymentResult.status,pay:paymentResult.status,paymentReference:paymentResult.reference});
   }catch(error){setNotice(error.message);}finally{setBusy(false);}};
