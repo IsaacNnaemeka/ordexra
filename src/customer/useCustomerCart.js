@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 
-const cartKey = (slug) => `scanserve:cart:${slug}`;
+const cartKey = (slug, channel) => channel === "storefront" ? `ordexra:store-cart:${slug}` : `scanserve:cart:${slug}`;
 
-function readCart(slug) {
+function readCart(slug, channel) {
   try {
-    const saved = window.localStorage.getItem(cartKey(slug));
+    const saved = window.localStorage.getItem(cartKey(slug, channel));
     if (!saved) return { slug, items: [], error: "" };
     const items = JSON.parse(saved);
     if (!Array.isArray(items)) throw new Error("Saved cart has an invalid format.");
@@ -34,7 +34,8 @@ function readCart(slug) {
   }
 }
 
-function makeCartKey(item, options, note, variant) {
+function makeCartKey(item, options, note, variant, channel) {
+  if (channel === "storefront") return JSON.stringify([item.id, [...options].sort(), note.trim(), variant || ""]);
   return [
     item.id ?? item.name,
     [...options].sort().join(","),
@@ -43,27 +44,27 @@ function makeCartKey(item, options, note, variant) {
   ].join("|");
 }
 
-export default function useCustomerCart(slug) {
-  const [cart, setCart] = useState(() => readCart(slug));
+export default function useCustomerCart(slug, channel) {
+  const [cart, setCart] = useState(() => readCart(slug, channel));
 
   useEffect(() => {
-    setCart(readCart(slug));
-  }, [slug]);
+    setCart(readCart(slug, channel));
+  }, [slug, channel]);
 
   useEffect(() => {
     if (cart.slug !== slug || cart.error) return;
     try {
-      window.localStorage.setItem(cartKey(slug), JSON.stringify(cart.items));
+      window.localStorage.setItem(cartKey(slug, channel), JSON.stringify(cart.items));
     } catch {
       setCart((current) => ({
         ...current,
         error: "Your cart could not be saved in this browser.",
       }));
     }
-  }, [cart, slug]);
+  }, [cart, slug, channel]);
 
   const addItem = (item, { options = [], note = "", variant = "" } = {}) => {
-    const key = makeCartKey(item, options, note, variant);
+    const key = makeCartKey(item, options, note, variant, channel);
     setCart((current) => {
       if (current.error) return current;
       const existing = current.items.find((entry) => entry.key === key);
@@ -112,7 +113,7 @@ export default function useCustomerCart(slug) {
 
   const clearCart = () => {
     try {
-      window.localStorage.removeItem(cartKey(slug));
+      window.localStorage.removeItem(cartKey(slug, channel));
       setCart({ slug, items: [], error: "" });
     } catch {
       setCart((current) => ({
