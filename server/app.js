@@ -5,7 +5,7 @@ import { businessStations, businessView, catalogueView, json, one, orderView, tr
 import { createEventStreams } from "./events.js";
 import { emailAddress, register } from "./registration.js";
 import { checkResetToken, recoveryDelivery, resetPassword, sendResetLinks } from "./passwordRecovery.js";
-import { itemFields, writeItem } from "./catalogue.js";
+import { itemFields, saveCategory, writeItem } from "./catalogue.js";
 import { customerFields, loadBusiness, orderStation, prepareRequest, priceItems, requireOpen, resolvePayment, testPayment } from "./checkout.js";
 import { HttpError, bool, choice, id, invalid, object, slug, string, strings } from "./validation.js";
 import { addMediaReference, changeStudio, deleteMediaReference, publicStorefront, studioState } from "./storefront.js";
@@ -207,7 +207,37 @@ export function createApp(db, config, { delivery = recoveryDelivery(config) } = 
     const business = await loadBusiness(db, businessRef(req.params.id));
     await requireBusinessAdmin(req, business);
     const { rows: codes } = await db.query("SELECT id, label, code FROM tables_or_rooms WHERE business_id = $1 ORDER BY id", [business.id]);
-    res.json({ ...businessView(business), isDemo: Boolean(business.is_demo), codes });
+    const { rows: categories } = await db.query("SELECT id, name FROM categories WHERE business_id = $1 ORDER BY sort_order, id", [business.id]);
+    res.json({ ...businessView(business), isDemo: Boolean(business.is_demo), codes, categories });
+  });
+  async function changeCategory(req, change) {
+    const ref = businessRef(req.params.id);
+    const business = await loadBusiness(db, ref);
+    await requireBusinessAdmin(req, business);
+    const result = await db.transaction(async client => {
+      await loadBusiness(client, ref, true);
+      return change(client, business.id);
+    });
+    void events.publish(business.id, "catalogue");
+    return result;
+  }
+  api.post("/admin/businesses/:id/categories", async (req, res) => {
+    const name = string(object(req.body).name, "category name", 120, true);
+    const category = await changeCategory(req, (client, businessId) => saveCategory(client, businessId, name, { createOnly: true }));
+    res.status(201).json(category);
+  });
+  api.patch("/admin/businesses/:id/categories/:categoryId", async (req, res) => {
+    const categoryId = id(req.params.categoryId, "category ID");
+    const name = string(object(req.body).name, "category name", 120, true);
+    res.json(await changeCategory(req, (client, businessId) => saveCategory(client, businessId, name, { categoryId })));
+  });
+  api.delete("/admin/businesses/:id/categories/:categoryId", async (req, res) => {
+    const categoryId = id(req.params.categoryId, "category ID");
+    await changeCategory(req, async (client, businessId) => {
+      const deleted = await one(client, "DELETE FROM categories WHERE business_id = $1 AND id = $2 RETURNING id", [businessId, categoryId]);
+      if (!deleted) throw new HttpError(404, "Category not found.");
+    });
+    res.sendStatus(204);
   });
   api.patch("/admin/businesses/:id", async (req, res) => {
     const business = await loadBusiness(db, businessRef(req.params.id));

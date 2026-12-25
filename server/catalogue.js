@@ -1,5 +1,5 @@
 import { itemView, one } from "./db.js";
-import { bool, integer, invalid, string, strings } from "./validation.js";
+import { bool, HttpError, integer, invalid, string, strings } from "./validation.js";
 
 const fields = ["name", "price", "image", "stock", "sold", "addons", "details", "cat"];
 
@@ -44,12 +44,27 @@ export function itemFields(body, create) {
   return out;
 }
 
+export async function saveCategory(client, businessId, name, { createOnly = false, categoryId = null } = {}) {
+  if (categoryId !== null && !await one(client, "SELECT id FROM categories WHERE business_id = $1 AND id = $2", [businessId, categoryId])) {
+    throw new HttpError(404, "Category not found.");
+  }
+  const existing = await one(client, `SELECT id, name FROM categories
+    WHERE business_id = $1 AND lower(name) = lower($2) AND id IS DISTINCT FROM $3
+    ORDER BY (name = $2) DESC, id LIMIT 1`, [businessId, name, categoryId]);
+  if (existing && (createOnly || categoryId !== null)) throw new HttpError(409, "A category with this name already exists.");
+  if (categoryId !== null) return one(client, "UPDATE categories SET name = $3 WHERE business_id = $1 AND id = $2 RETURNING id, name",
+    [businessId, categoryId, name]);
+  if (!existing) return one(client, "INSERT INTO categories (business_id, name) VALUES ($1, $2) RETURNING id, name", [businessId, name]);
+  return existing;
+}
+
 export async function writeItem(client, businessId, input, item = null) {
   const { cat, ...values } = input;
+  let categoryName;
   if (cat) {
-    const category = await one(client, "SELECT id FROM categories WHERE business_id = $1 AND name = $2 ORDER BY id LIMIT 1", [businessId, cat]) ||
-      await one(client, "INSERT INTO categories (business_id, name) VALUES ($1, $2) RETURNING id", [businessId, cat]);
+    const category = await saveCategory(client, businessId, cat);
     values.category_id = category.id;
+    categoryName = category.name;
   }
   if (Object.hasOwn(values, "sold")) {
     values.is_sold = values.sold;
@@ -62,6 +77,6 @@ export async function writeItem(client, businessId, input, item = null) {
         WHERE id = $1 AND business_id = $2 RETURNING *`, [item.id, businessId, ...parameters])
     : await one(client, `INSERT INTO items (business_id, ${columns.join(", ")})
         VALUES ($1, ${columns.map((_, index) => `$${index + 2}`).join(", ")}) RETURNING *`, [businessId, ...parameters]);
-  const category = cat || (saved.category_id && (await one(client, "SELECT name FROM categories WHERE id = $1 AND business_id = $2", [saved.category_id, businessId]))?.name);
+  const category = categoryName || (saved.category_id && (await one(client, "SELECT name FROM categories WHERE id = $1 AND business_id = $2", [saved.category_id, businessId]))?.name);
   return itemView({ ...saved, cat: category });
 }

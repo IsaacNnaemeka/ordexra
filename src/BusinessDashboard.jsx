@@ -12,7 +12,8 @@ import {
   orderKey,
   updateOrderStatus,
 } from "./customer/customerData";
-import LiveOrders, { LiveOrderSearch } from "./LiveOrders.jsx";
+import LiveOrders from "./LiveOrders.jsx";
+import DashboardSearch from "./DashboardSearch.jsx";
 import DashboardCatalogue from "./DashboardCatalogue.jsx";
 import DashboardTheme from "./DashboardTheme.jsx";
 import DashboardSidebar from "./DashboardSidebar.jsx";
@@ -420,7 +421,9 @@ export default function BusinessDashboard() {
   const [accent, setAccent] = useState(business?.accent ?? "#e8532b");
   const [orders, setOrders] = useState([]);
   const [orderQuery, setOrderQuery] = useState("");
+  const [catalogueQuery, setCatalogueQuery] = useState("");
   const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [staff, setStaff] = useState(isDemo ? seedStaff : []);
   const [codes, setCodes] = useState([]);
   const [dataError, setDataError] = useState("");
@@ -436,6 +439,7 @@ export default function BusinessDashboard() {
       if (!active) return;
       setBusiness(latest); setName(latest.name); setAccent(latest.accent); setIsOpen(latest.isOpen);
       setOrders(latest.orders); setItems(latest.catalogue); setCodes(latest.codes); setDataError("");
+      setCategories(latest.categories ?? []);
     }).catch((error) => {
       if (!active) return;
       if (error.status === 401) window.location.replace("/login");
@@ -454,6 +458,7 @@ export default function BusinessDashboard() {
         setIsOpen(latest.isOpen);
         setOrders(latest.orders);
         setItems(latest.catalogue);
+        setCategories(latest.categories ?? []);
         setCodes(latest.codes);
         setDataError("");
       } catch (error) {
@@ -507,7 +512,10 @@ export default function BusinessDashboard() {
       <div className="bd-main">
         <header className="bd-topbar">
           <h1 className="bd-page-title">{title}</h1>
-          {page === "orders" && <LiveOrderSearch value={orderQuery} onChange={setOrderQuery} />}
+          {page === "orders" && <DashboardSearch label="Search orders and requests" placeholder="Search orders…"
+            value={orderQuery} onChange={setOrderQuery} />}
+          {page === "catalogue" && <DashboardSearch label="Search catalogue items" placeholder="Search items…"
+            value={catalogueQuery} onChange={setCatalogueQuery} />}
           <div className="bd-top-actions">
             <button
               type="button"
@@ -541,7 +549,7 @@ export default function BusinessDashboard() {
               query={orderQuery} onCatalogue={() => go("catalogue")} />
           )}
           {page === "catalogue" && <DashboardCatalogue businessId={business?.id} items={items}
-            setItems={setItems} Toggle={Toggle} />}
+            setItems={setItems} categories={categories} setCategories={setCategories} query={catalogueQuery} Toggle={Toggle} />}
           {page === "qr" && (
             <QRCodes
               codes={codes}

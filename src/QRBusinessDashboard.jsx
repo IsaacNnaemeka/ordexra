@@ -13,7 +13,8 @@ import {
   canMarkPaid,
 } from "./customer/customerData";
 import { QR_DASHBOARD_DATA as DATA } from "./customer/demoData";
-import LiveOrders, { LiveOrderSearch } from "./LiveOrders.jsx";
+import LiveOrders from "./LiveOrders.jsx";
+import DashboardSearch from "./DashboardSearch.jsx";
 import DashboardCatalogue from "./DashboardCatalogue.jsx";
 import DashboardTheme from "./DashboardTheme.jsx";
 import DashboardSidebar from "./DashboardSidebar.jsx";
@@ -134,7 +135,9 @@ export default function QRBusinessDashboard({ type }) {
   const [name, setName] = useState(businessSlug ? "" : cfg.name);
   const [orders, setOrders] = useState([]);
   const [orderQuery, setOrderQuery] = useState("");
+  const [catalogueQuery, setCatalogueQuery] = useState("");
   const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [codes, setCodes] = useState([]);
   const [dataError, setDataError] = useState("");
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -145,7 +148,7 @@ export default function QRBusinessDashboard({ type }) {
   const page = storefront ? "storefront" : section;
   useEffect(() => {
     let active=true;
-    getBusinessRecord(slug).then((latest)=>{if(!active)return; setBusiness(latest);setName(latest.name);setOpen(latest.isOpen);setOrders(latest.orders);setItems(latest.catalogue);setCodes(latest.codes.map(code=>code.label));setDataError("");}).catch((error) => {
+    getBusinessRecord(slug).then((latest)=>{if(!active)return; setBusiness(latest);setName(latest.name);setOpen(latest.isOpen);setOrders(latest.orders);setItems(latest.catalogue);setCategories(latest.categories ?? []);setCodes(latest.codes.map(code=>code.label));setDataError("");}).catch((error) => {
       if (!active) return;
       if (error.status === 401) window.location.replace("/login");
       else setDataError(error.message);
@@ -162,6 +165,7 @@ export default function QRBusinessDashboard({ type }) {
         setOpen(latest.isOpen);
         setOrders(latest.orders);
         setItems(latest.catalogue);
+        setCategories(latest.categories ?? []);
         setCodes(
           latest.codes.map((code) =>
             typeof code === "string" ? code : code.label,
@@ -208,7 +212,10 @@ export default function QRBusinessDashboard({ type }) {
       <div className="bd-main">
         <header className="bd-topbar">
           <h1 className="bd-page-title">{title}</h1>
-          {page === "orders" && <LiveOrderSearch value={orderQuery} onChange={setOrderQuery} />}
+          {page === "orders" && <DashboardSearch label="Search orders and requests" placeholder="Search orders…"
+            value={orderQuery} onChange={setOrderQuery} />}
+          {page === "catalogue" && <DashboardSearch label="Search catalogue items" placeholder="Search items…"
+            value={catalogueQuery} onChange={setCatalogueQuery} />}
           <div className="bd-top-actions">
             <button className="bd-icon-button"><Icon name="bell" size={18} /></button>
             <label className="bd-open-status">
@@ -225,7 +232,7 @@ export default function QRBusinessDashboard({ type }) {
           {page === "orders" && <LiveOrders dark={dark} business={business} orders={orders} items={items} onPatch={patchOrder} onAdd={addOrder}
             query={orderQuery} onCatalogue={() => go("catalogue")} />}
           {page === "catalogue" && <DashboardCatalogue businessId={business?.id} items={items}
-            setItems={setItems} Toggle={Toggle} type={type} />}
+            setItems={setItems} categories={categories} setCategories={setCategories} query={catalogueQuery} Toggle={Toggle} type={type} />}
           {page === "qr" && <Codes codes={codes} setCodes={setCodes} type={type} slug={slug} />}
           {page === "rooms" && <Rooms slug={slug} />}
           {page === "inventory" && <Inventory items={items} />}

@@ -43,6 +43,13 @@ export const api = {
   patchBusiness: (id, body) => apiRequest(`/admin/businesses/${id}`, {method:"PATCH",body:JSON.stringify(body)}),
   patchOrder: (order, body) => apiRequest(`/${order.kind === "request" ? "requests" : "orders"}/${order.id}/status`, {method:"PATCH",body:JSON.stringify(body)}),
   createItem: (body) => apiRequest("/admin/items", {method:"POST",body:JSON.stringify(body)}),
+  createCategory: (businessId, name) => apiRequest(`/admin/businesses/${encodeURIComponent(businessId)}/categories`, {
+    method: "POST", body: JSON.stringify({ name }),
+  }),
+  renameCategory: (businessId, categoryId, name) => apiRequest(`/admin/businesses/${businessId}/categories/${categoryId}`, {
+    method: "PATCH", body: JSON.stringify({ name }),
+  }),
+  deleteCategory: (businessId, categoryId) => apiRequest(`/admin/businesses/${businessId}/categories/${categoryId}`, { method: "DELETE" }),
   patchItem: (id,body) => apiRequest(`/admin/items/${id}`, {method:"PATCH",body:JSON.stringify(body)}),
   deleteItem: (id) => apiRequest(`/admin/items/${id}`, {method:"DELETE"}),
   mockPayment: (body) => apiRequest("/payments/mock", {method:"POST",body:JSON.stringify(body)}),

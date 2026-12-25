@@ -31,7 +31,7 @@ async function preparePhoto(file) {
 
 export const cataloguePhotoTypes = "image/jpeg,image/png,image/webp";
 
-export default function CatalogueItemDialog({ businessId, item, file, onSave, onClose }) {
+export default function CatalogueItemDialog({ businessId, item, file, categories, selectedCategory, onSave, onClose }) {
   const modal = useRef(null);
   const titleId = useId();
   const [image, setImage] = useState(item?.image || null);
@@ -108,7 +108,12 @@ export default function CatalogueItemDialog({ businessId, item, file, onSave, on
         <h2 id={titleId}>{item ? "Edit catalogue item" : "Add catalogue item"}</h2>
         <div className="bd-catalogue-fields">
           <label>Item name<input name="name" maxLength={120} defaultValue={item?.name} required autoFocus /></label>
-          <label>Category (optional)<input name="category" maxLength={120} defaultValue={item?.cat} /></label>
+          <label>Category (optional)
+            <input name="category" maxLength={120} list={`${titleId}-categories`} defaultValue={item?.cat ?? selectedCategory ?? ""} />
+          </label>
+          <datalist id={`${titleId}-categories`}>
+            {categories.map(name => <option key={name} value={name} />)}
+          </datalist>
           <label>Price (₦)<input name="price" type="number" min={0} max={100000000} step={1} defaultValue={item?.price} required /></label>
           <label>Stock (optional)<input name="stock" type="number" min={0} max={1000000} step={1} defaultValue={item?.stock ?? ""} /></label>
         </div>

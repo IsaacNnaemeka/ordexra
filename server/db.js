@@ -22,7 +22,7 @@ export function businessView(row) {
 
 export function itemView(item) {
   return {
-    id: item.id, name: item.name, cat: item.cat || "Other", price: item.price, image: item.image,
+    id: item.id, name: item.name, categoryId: item.category_id, cat: item.cat || "Other", price: item.price, image: item.image,
     stock: item.stock, sold: Boolean(item.is_sold), addons: json(item.addons), details: item.details,
   };
 }

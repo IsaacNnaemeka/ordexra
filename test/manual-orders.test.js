@@ -35,15 +35,46 @@ test("manual orders use the owner's catalogue, persist once, and move through th
   const owner = await signup("1", "Manual Orders Fixture");
   const other = await signup("2", "Other Business Fixture");
   assert.ok(owner.stations.includes("Table"));
+  const categoryPath = `/admin/businesses/${owner.id}/categories`;
+  const createCategory = (name, cookie) => request(categoryPath, { method: "POST", cookie, body: { name } });
+  assert.equal((await createCategory("Meals", other.cookie)).status, 403);
+  assert.equal((await createCategory(" ", owner.cookie)).status, 400);
+  const category = await createCategory(" Meals ", owner.cookie);
+  assert.equal(category.status, 201);
+  const savedCategory = await category.json();
+  assert.equal(savedCategory.name, "Meals");
+  assert.equal((await createCategory("meals", owner.cookie)).status, 409);
+  const refreshed = await (await request(`/admin/businesses/${owner.id}`, { cookie: owner.cookie })).json();
+  assert.deepEqual(refreshed.categories, [savedCategory]);
+  const otherProfile = await (await request(`/admin/businesses/${other.id}`, { cookie: other.cookie })).json();
+  assert.deepEqual(otherProfile.categories, []);
   async function addItem(business) {
     const response = await request("/admin/items", { method: "POST", cookie: business.cookie, body: {
-      businessId: business.id, name: "Jollof rice", price: 2500, stock: 5, cat: "Meals", addons: ["Pepper"],
+      businessId: business.id, name: "Jollof rice", price: 2500, stock: 5, cat: "meals", addons: ["Pepper"],
     } });
     assert.equal(response.status, 201);
     return response.json();
   }
   const item = await addItem(owner);
+  assert.equal(item.cat, savedCategory.name);
   const otherItem = await addItem(other);
+  const manageCategory = (method, business, categoryId, name) => request(
+    `/admin/businesses/${business.id}/categories/${categoryId}`,
+    { method, cookie: business.cookie, body: name === undefined ? undefined : { name } },
+  );
+  const ownerCatalogue = async () => (await request(`/businesses/${owner.slug}/catalogue`)).json();
+  assert.equal((await manageCategory("PATCH", other, savedCategory.id, "Lunch")).status, 404);
+  assert.equal((await manageCategory("DELETE", other, savedCategory.id)).status, 404);
+  assert.equal((await createCategory("Snacks", owner.cookie)).status, 201);
+  assert.equal((await manageCategory("PATCH", owner, savedCategory.id, "snacks")).status, 409);
+  const renamed = await manageCategory("PATCH", owner, savedCategory.id, "Lunch");
+  assert.equal(renamed.status, 200);
+  assert.deepEqual(await renamed.json(), { id: savedCategory.id, name: "Lunch" });
+  assert.equal((await ownerCatalogue()).find(entry => entry.id === item.id).cat, "Lunch");
+  assert.equal((await manageCategory("DELETE", owner, savedCategory.id)).status, 204);
+  assert.equal((await manageCategory("DELETE", owner, savedCategory.id)).status, 404);
+  const preserved = (await ownerCatalogue()).find(entry => entry.id === item.id);
+  assert.deepEqual(preserved, { ...item, categoryId: null, cat: "Other" });
   const payload = {
     businessId: owner.id, submissionKey: "a".repeat(64), customerName: "Walk-in guest", locationLabel: "Table 4",
     station: "Kitchen", notes: "Serve together", items: [{ id: item.id, quantity: 2, options: ["Pepper"], price: 1 }], total: 2,

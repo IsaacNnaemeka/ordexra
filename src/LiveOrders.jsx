@@ -19,16 +19,6 @@ function sampleOrders() {
   }));
 }
 
-export function LiveOrderSearch({ value, onChange }) {
-  return (
-    <div className="bd-order-search" role="search">
-      <Icon name="search" size={16} />
-      <input type="search" aria-label="Search orders and requests" placeholder="Search orders…"
-        value={value} onChange={event => onChange(event.target.value)} />
-    </div>
-  );
-}
-
 function playOrderSound() {
   try {
     const Audio = window.AudioContext || window.webkitAudioContext;
