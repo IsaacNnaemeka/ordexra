@@ -1,4 +1,8 @@
-import { db } from "./db.js";
+import { pathToFileURL } from "node:url";
+import { loadEnvironment, readConfig } from "./config.js";
+import { one } from "./db.js";
+import { checkSchema } from "./migrate.js";
+import { connectPostgres } from "./postgres.js";
 
 const businesses = [
   { slug:"mama-put-kitchen", name:"Mama Put Kitchen", type:"restaurant", initials:"MP", accent:"#e8532b", stations:["Kitchen","Bar","Counter"], codes:["General","Table 1","Table 2","Table 3","Table 4","Table 5","Table 6","Table 7","Table 8","Table 9","Table 10","Counter"], categories:{Meals:[
@@ -13,32 +17,60 @@ const businesses = [
     {id:"colour-consultation",name:"Colour consultation",duration:"By appointment",price:5000},{id:"silk-press",name:"Silk press",duration:"90 minutes",price:18000},{id:"natural-treatment",name:"Natural hair treatment",duration:"60 minutes",price:12000}] },
 ];
 
-export function seedDatabase(force = false) {
-  if (force) db.exec("DELETE FROM requests; DELETE FROM orders; DELETE FROM items; DELETE FROM categories; DELETE FROM tables_or_rooms; DELETE FROM businesses;");
-  if (db.prepare("SELECT COUNT(*) count FROM businesses").get().count) return;
-  const insertBusiness = db.prepare("INSERT INTO businesses (slug,name,type,initials,accent,stations,services) VALUES (?,?,?,?,?,?,?)");
-  const insertCategory = db.prepare("INSERT INTO categories (business_id,name,sort_order) VALUES (?,?,?)");
-  const insertItem = db.prepare("INSERT INTO items (business_id,category_id,name,price,image,stock,addons) VALUES (?,?,?,?,?,?,?)");
-  const insertCode = db.prepare("INSERT INTO tables_or_rooms (business_id,label,code) VALUES (?,?,?)");
-  const seed = db.transaction(() => businesses.forEach((business) => {
-    const id = Number(insertBusiness.run(business.slug,business.name,business.type,business.initials,business.accent,JSON.stringify(business.stations),JSON.stringify(business.services || [])).lastInsertRowid);
-    Object.entries(business.categories).forEach(([category, items], order) => {
-      const categoryId = Number(insertCategory.run(id,category,order).lastInsertRowid);
-      items.forEach(([name,price,image,stock]) => insertItem.run(id,categoryId,name,price,image,stock ?? null,"[]"));
-    });
-    business.codes.forEach((label,index) => insertCode.run(id,label,`${business.slug}-${index+1}`));
-  }));
-  seed();
-  const restaurant = db.prepare("SELECT id FROM businesses WHERE slug='mama-put-kitchen'").get().id;
-  const hotel = db.prepare("SELECT id FROM businesses WHERE slug='azure-palm-hotel'").get().id;
-  const retail = db.prepare("SELECT id FROM businesses WHERE slug='mode-and-co'").get().id;
-  const addOrder = db.prepare(`INSERT INTO orders (business_id,location_label,items_json,total,station,status,payment_status,payment_method,created_at) VALUES (?,?,?,?,?,?,?,?,datetime('now',?))`);
-  addOrder.run(restaurant,"Table 5",JSON.stringify([{name:"Jollof rice",quantity:2},{name:"Chapman",quantity:1}]),6500,"Kitchen","new","paid","Test card","-2 minutes");
-  addOrder.run(restaurant,"Counter",JSON.stringify([{name:"Zobo",quantity:1},{name:"Puff puff",quantity:1}]),1700,"Bar","preparing","unpaid","Cash","-9 minutes");
-  addOrder.run(hotel,"Room 101",JSON.stringify([{name:"Jollof rice",quantity:1},{name:"Chapman",quantity:1}]),7000,"Kitchen","preparing","paid","Test card","-12 minutes");
-  addOrder.run(retail,"Website QR",JSON.stringify([{name:"AirBeat Pro Headphones",quantity:1}]),48500,"Packing","new","paid","Test transfer","-4 minutes");
-  db.prepare(`INSERT INTO requests (business_id,location_label,service,details,station,status,payment_status,payment_method) VALUES (?,?,?,?,?,?,?,?)`).run(hotel,"Room 204","Housekeeping","Fresh towels","Housekeeping","new","paid","Included");
+export async function seedDatabase(db) {
+  return db.transaction(async (client) => {
+    await client.query("SELECT pg_advisory_xact_lock(61837002)");
+    const created = new Map();
+    for (const business of businesses) {
+      const inserted = await one(client, `INSERT INTO businesses (slug, name, type, initials, accent, stations, services, is_demo)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, true) ON CONFLICT (slug) DO NOTHING RETURNING id`, [
+        business.slug, business.name, business.type, business.initials, business.accent,
+        JSON.stringify(business.stations), JSON.stringify(business.services || []),
+      ]);
+      if (!inserted) continue;
+      created.set(business.slug, inserted.id);
+      for (const [order, [category, items]] of Object.entries(business.categories).entries()) {
+        const { id } = await one(client, "INSERT INTO categories (business_id, name, sort_order) VALUES ($1, $2, $3) RETURNING id",
+          [inserted.id, category, order]);
+        for (const [name, price, image, stock] of items) {
+          await client.query("INSERT INTO items (business_id, category_id, name, price, image, stock) VALUES ($1, $2, $3, $4, $5, $6)",
+            [inserted.id, id, name, price, image, stock ?? null]);
+        }
+      }
+      for (const [index, label] of business.codes.entries()) {
+        await client.query("INSERT INTO tables_or_rooms (business_id, label, code) VALUES ($1, $2, $3)",
+          [inserted.id, label, `${business.slug}-${index + 1}`]);
+      }
+    }
+    const examples = [
+      ["mama-put-kitchen", "Table 5", [{ name: "Jollof rice", quantity: 2 }, { name: "Chapman", quantity: 1 }], 6500, "Kitchen", "new", "paid", "Test card", 2],
+      ["mama-put-kitchen", "Counter", [{ name: "Zobo", quantity: 1 }, { name: "Puff puff", quantity: 1 }], 1700, "Bar", "preparing", "unpaid", "Cash", 9],
+      ["azure-palm-hotel", "Room 101", [{ name: "Jollof rice", quantity: 1 }, { name: "Chapman", quantity: 1 }], 7000, "Kitchen", "preparing", "paid", "Test card", 12],
+      ["mode-and-co", "Website QR", [{ name: "AirBeat Pro Headphones", quantity: 1 }], 48500, "Packing", "new", "paid", "Test transfer", 4],
+    ];
+    for (const [slug, location, items, total, station, status, payment, method, minutes] of examples) {
+      if (!created.has(slug)) continue;
+      await client.query(`INSERT INTO orders (business_id, location_label, items_json, total, station, status, payment_status,
+        payment_method, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,now() - $9 * interval '1 minute')`,
+      [created.get(slug), location, JSON.stringify(items), total, station, status, payment, method, minutes]);
+    }
+    if (created.has("azure-palm-hotel")) {
+      await client.query(`INSERT INTO requests (business_id, location_label, service, details, station, payment_status, payment_method)
+        VALUES ($1, 'Room 204', 'Housekeeping', 'Fresh towels', 'Housekeeping', 'paid', 'Included')`, [created.get("azure-palm-hotel")]);
+    }
+    return created.size;
+  });
 }
 
-seedDatabase();
-if (process.argv.includes("--reset")) { seedDatabase(true); console.log("ScanServe database reset and seeded.\nRestaurant: mama-put-kitchen\nHotel: azure-palm-hotel\nRetail: mode-and-co\nService: june-hair-studio\nTest login: use the existing local dashboard login form (no server authentication in test mode)."); }
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  loadEnvironment();
+  if (!readConfig().demo) throw new Error("Seeding requires ENABLE_LOCAL_DEMOS=true outside production");
+  if (process.argv.length > 2) throw new Error("Seed no longer resets data. Use a separate empty database for fresh demos.");
+  const db = connectPostgres();
+  try {
+    await checkSchema(db);
+    console.log(`Added ${await seedDatabase(db)} demo businesses.`);
+  } finally {
+    await db.close();
+  }
+}
