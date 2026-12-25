@@ -211,7 +211,8 @@
 .ordexra-auth .su-btn--primary:hover { background: #d7ff80; }
 .ordexra-auth .su-btn--ghost { background: var(--auth-bg); }
 .ordexra-auth :is(.login-forgot,.login-signup a,.su-done__home) { color: var(--auth-link); }
-.ordexra-auth .login-forgot { min-height: 44px; font-weight: 500; }
+.ordexra-auth .login-forgot { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.ordexra-auth .su-details.su-details--single { grid-template-columns: minmax(0, 1fr); }
 .ordexra-auth__visual {
   position: relative;
   isolation: isolate;
