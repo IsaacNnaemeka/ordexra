@@ -35,7 +35,6 @@ export default function CartSheet({
         aria-labelledby="cs-cart-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="cs-sheet__handle" aria-hidden="true" />
         <header className="cs-sheet__header">
           <div>
             <h2 id="cs-cart-title">Your order</h2>
