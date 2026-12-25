@@ -72,7 +72,7 @@
 .ox-hero { text-align: center; padding: clamp(48px, 7vw, 94px) 0 0; background: radial-gradient(ellipse at 50% 24%, var(--ox-soft), transparent 68%); }
 .ox-hero-label { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--ox-line); border-radius: 99px; padding: 6px 11px; background: var(--ox-bg); }
 .ox-hero-label i { width: 7px; height: 7px; background: var(--ox-accent); border-radius: 50%; }
-.ox-hero h1 { font-size: clamp(2.6rem, 7vw, 6.7rem); line-height: .99; margin: 16px auto; max-width: 15ch; letter-spacing: -.06em; }
+.ox-hero h1 { font-size: clamp(2.6rem, 7vw, 6.7rem); line-height: 1.06; margin: 16px auto; max-width: 15ch; letter-spacing: -.06em; }
 .ox-hero h1 em { color: var(--ox-accent); font-style: normal; }
 .ox-lead { margin: 0 auto; max-width: 58ch; color: var(--ox-muted); font-size: clamp(.99rem, 1.75vw, 1.2rem); }
 .ox-hero .ox-actions { justify-content: center; margin-top: 21px; }
