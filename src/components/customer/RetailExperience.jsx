@@ -52,7 +52,9 @@ export default function RetailExperience({
     setNotice("");
     saveCustomerProfile({ name: customerName.trim(), phone: phone.trim(), address: address.trim() });
     if (payment !== "later") {
-      const result = await runTestPayment({ outcome:testOutcome, amount:cart.total });
+      const result = await runTestPayment({
+        outcome: testOutcome, businessSlug: business.slug, items: cart.items, method: payment === "card" ? "Test card" : "Test transfer",
+      });
       setNotice(`TEST MODE: ${result.message}`);
       if (result.status === "failed") return;
       await onPlaceOrder({ customer:{name:customerName.trim(),phone:phone.trim()}, address: fulfillment === "Delivery" ? address.trim() : "", details:fulfillment === "Delivery" ? `Delivery · ${address.trim()}` : "Pickup", method:payment === "card" ? "Test card" : "Test transfer", paymentMethod:payment === "card" ? "Test card" : "Test transfer", pay:result.status, paymentStatus:result.status, paymentReference:result.reference, fulfillment });
