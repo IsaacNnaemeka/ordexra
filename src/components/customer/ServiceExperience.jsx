@@ -29,10 +29,7 @@ export default function ServiceExperience({
     await onRequest({
       title: selectedService.name,
       station: "Counter",
-      items: [
-        { name: selectedService.name, quantity: 1 },
-        ...cart.items,
-      ],
+      items: cart.items,
       total: cart.total,
       customer: { name: customerName.trim(), phone: phone.trim() },
       details: walkIn ? "Walk-in now" : `Requested ${date} at ${time}`,
