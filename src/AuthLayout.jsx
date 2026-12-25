@@ -3,7 +3,7 @@ import BrandLogo from "./BrandLogo.jsx";
 import { useOrdexraTheme } from "./useOrdexraTheme.js";
 import "./OrdexraAuth.css";
 
-export default function AuthLayout({ image, imageAlt, accountPrompt, accountHref, accountAction, children }) {
+export default function AuthLayout({ image, imageAlt, accountPrompt, accountHref, accountAction, backHref = "/", backLabel = "Back to homepage", children }) {
   const [dark] = useOrdexraTheme();
 
   return (
@@ -17,8 +17,8 @@ export default function AuthLayout({ image, imageAlt, accountPrompt, accountHref
       </header>
       <div className="ordexra-auth__layout">
         <main className="ordexra-auth__main">
-          <a className="ordexra-auth__back" href="/">
-            <span aria-hidden="true">←</span> Back to homepage
+          <a className="ordexra-auth__back" href={backHref}>
+            <span aria-hidden="true">←</span> {backLabel}
           </a>
           {children}
         </main>
