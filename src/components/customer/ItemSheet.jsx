@@ -31,7 +31,6 @@ export default function ItemSheet({ item, isOpen, onClose, onAdd }) {
         aria-labelledby="cs-item-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="cs-sheet__handle" aria-hidden="true" />
         <header className="cs-sheet__header">
           <div>
             <h2 id="cs-item-title">{item.name}</h2>
