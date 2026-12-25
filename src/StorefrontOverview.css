@@ -1,0 +1,75 @@
+.bd .bd-nav-item[href], .bd .bd-storefront-menu-link { text-decoration: none; }
+.bd-more-sheet .bd-storefront-menu-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.bd .bd-more-sheet .bd-storefront-menu-link { color: var(--nav-ink); }
+.bd .bd-more-sheet .bd-storefront-menu-link:hover { background: var(--nav-hover); }
+.bd .bd-more-sheet .bd-storefront-menu-link.is-on { background: var(--nav-active); color: var(--nav-on-active); }
+
+.bd-storefront {
+  --sf-canvas: #eff3eb;
+  --sf-surface: #fff;
+  --sf-subtle: #f5f6f0;
+  --sf-ink: #101820;
+  --sf-copy: #4f6257;
+  --sf-line: #d7e2d8;
+  --sf-control-line: #81978b;
+  --sf-accent: #184a39;
+  --sf-on-accent: #fff;
+  --sf-tint: #e1f1e6;
+  --sf-danger: #a32832;
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(12px, 1.8vw, 20px);
+  padding: clamp(12px, 2.4vw, 26px);
+  background: var(--sf-canvas);
+  color: var(--sf-ink);
+  border: 1px solid var(--sf-line);
+  border-radius: 20px;
+}
+.bd[data-theme="dark"] .bd-storefront {
+  --sf-canvas: #111b21;
+  --sf-surface: #19282c;
+  --sf-subtle: #142228;
+  --sf-ink: #f5f6f0;
+  --sf-copy: #b3c6b7;
+  --sf-line: #36494a;
+  --sf-control-line: #6a8587;
+  --sf-accent: #c9fa58;
+  --sf-on-accent: #101820;
+  --sf-tint: #203e2e;
+  --sf-danger: #ffafb6;
+}
+.bd-storefront :where(h1, h2, h3, p, dl, dd, ul) { margin: 0; }
+.bd-storefront :is(.bd-sf-header h1, .bd-sf-card h2, .bd-sf-qr h3, .bd-sf-metric dd) { font-family: var(--serif); color: var(--sf-ink); }
+.bd-storefront :is(a, button, select, input, textarea):focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+.bd-sf-header { display: flex; align-items: center; gap: 13px; }
+.bd-sf-header p { color: var(--sf-copy); font-size: .9rem; font-weight: 650; overflow-wrap: anywhere; }
+.bd-sf-mark {
+  display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: 13px;
+  color: var(--sf-accent); background: var(--sf-tint);
+}
+.bd-sf-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr)); gap: 10px; }
+.bd-sf-metric, .bd-sf-card, .bd-sf-load { min-width: 0; background: var(--sf-surface); border: 1px solid var(--sf-line); border-radius: 14px; }
+.bd-sf-metric { padding: clamp(10px, 1.7vw, 18px); }
+.bd-sf-metric dt { display: flex; align-items: center; gap: 8px; color: var(--sf-copy); font-weight: 600; }
+.bd-sf-metric-icon { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 8px; background: var(--sf-tint); color: var(--sf-accent); }
+.bd-sf-metric dd { margin-top: 5px; font-size: clamp(1.35rem, 2.8vw, 2rem); font-weight: 800; line-height: 1.15; }
+.bd-sf-card, .bd-sf-load { padding: clamp(13px, 2vw, 21px); }
+.bd-sf-card h2 { font-size: 1.125rem; line-height: 1.3; font-weight: 800; letter-spacing: -.022em; }
+.bd-sf-card h2 + p, .bd-sf-qr p { margin-top: 5px; color: var(--sf-copy); }
+.bd-sf-details { margin-top: 8px; }
+.bd-sf-details + form { margin-top: 12px; }
+.bd-sf-details div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; padding-block: 9px; }
+.bd-sf-details div + div { border-top: 1px solid var(--sf-line); }
+.bd-sf-details dt { color: var(--sf-copy); }
+.bd-sf-details dd { font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
+.bd-sf-details code { font: inherit; }
+.bd-sf-card a { color: var(--sf-accent); }
+.bd-sf-publication { display: inline-block; padding: 3px 9px; border: 1px solid var(--sf-line); border-radius: 999px; background: var(--sf-subtle); color: var(--sf-ink); }
+.bd-sf-publication[data-published="true"] { background: var(--sf-tint); color: var(--sf-accent); }
+.bd-sf-qr { display: grid; justify-items: start; gap: 10px; }
+.bd-sf-qr h3 { font-size: .95rem; }
+.bd-storefront :is(.bd-sf-card, .bd-sf-load) .bd-button {
+  min-height: 42px; border-radius: 8px; text-decoration: none; color: var(--sf-accent);
+  border-color: var(--sf-control-line); background: var(--sf-subtle);
+}
+.bd-sf-load { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
