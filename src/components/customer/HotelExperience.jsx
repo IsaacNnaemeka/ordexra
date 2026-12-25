@@ -23,7 +23,7 @@ export default function HotelExperience({ business, catalogue, cart, onRequest }
     const submitted = await onRequest({
       title: activeTile.title,
       station: activeTile.station,
-      items: [choice],
+      option: choice,
       details: [note.trim(), preferredTime && `Preferred time: ${preferredTime}`]
         .filter(Boolean)
         .join(" · "),
