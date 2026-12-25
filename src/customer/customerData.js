@@ -1,4 +1,4 @@
-import { api } from "../services/api";
+import { api, apiBase } from "../services/api";
 const PUBLIC_BASE_URL = (import.meta.env.VITE_PUBLIC_BASE_URL || window.location.origin).replace(/\/$/, "");
 
 export const getBusiness = api.business;
@@ -14,21 +14,53 @@ export async function logoutBusiness() {
 }
 export async function getBusinessRecord(slug) {
   const business = await getBusiness(slug);
-  const [catalogue, orders] = await Promise.all([getCatalogue(slug), getAdminOrders(business.id)]);
-  return { ...business, catalogue, orders };
+  const [admin, catalogue, orders] = await Promise.all([api.adminBusiness(business.id), getCatalogue(slug), getAdminOrders(business.id)]);
+  return { ...admin, catalogue, orders };
 }
 export const saveBusiness = (_slug, patch) => api.patchBusiness(patch.id,patch);
 export const updateOrderStatus = api.patchOrder;
+export const orderKey = (record) => `${record.kind || "order"}:${record.id}`;
+export const canMarkPaid = (record) => record.status !== "cancelled" && record.pay === "unpaid" && (
+  record.paymentSource === "offline" ||
+  (record.paymentSource === "legacy" && /^(Pay later|Pay on |Cash|Included)/i.test(record.method || ""))
+);
 export const createMenuItem = api.createItem;
 export const updateMenuItem = api.patchItem;
 export const deleteMenuItem = api.deleteItem;
 
-export function subscribeToBusiness(businessId, listener) {
-  const apiBase = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || `${window.location.protocol}//${window.location.hostname}:3001/api`;
-  const source = new EventSource(`${apiBase}/events?businessId=${encodeURIComponent(businessId || "")}`);
+function subscribe(params, listener) {
+  const source = new EventSource(`${apiBase}/events?${new URLSearchParams(params)}`, { withCredentials: true });
   source.addEventListener("update", listener);
-  source.onerror = () => {};
   return () => source.close();
+}
+export const subscribeToBusiness = (businessId, listener) => subscribe({ businessId, scope: "admin" }, listener);
+export const subscribeToCatalogue = (slug, listener) => subscribe({ slug, scope: "public" }, listener);
+export function subscribeToRecord(record, listener) {
+  const controller = new AbortController();
+  const resource = record.kind === "request" ? "requests" : "orders";
+  const params = new URLSearchParams({ scope: "tracking", resource, id: record.id });
+  async function stream() {
+    const response = await fetch(`${apiBase}/events?${params}`, {
+      headers: { Authorization: `Bearer ${record.trackingToken}` },
+      signal: controller.signal,
+    });
+    if (!response.ok || !response.body || !response.headers.get("content-type")?.includes("text/event-stream")) return;
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let pending = "";
+    try {
+      while (!controller.signal.aborted) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const events = (pending + value).split("\n\n");
+        pending = events.pop();
+        if (events.some(event => event.startsWith("event: update\n"))) void listener();
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+  void stream().catch(() => {});
+  return () => controller.abort();
 }
 export async function createOrder(slug, input) {
   const business = await getBusiness(slug);
@@ -40,7 +72,7 @@ export async function createRequest(slug, input) {
   if (!business.isOpen) throw new Error("This business is currently closed.");
   return api.createRequest({ ...input, businessSlug:slug, service:input.service || input.title || input.items?.[0]?.name || "Customer request" });
 }
-export const getOrderStatus = (_slug, orderId, kind="order") => api.record(orderId,kind);
+export const getOrderStatus = api.record;
 export const startPaymentProvider = (input = {}) => api.mockPayment({outcome:input.outcome || "success",amount:input.amount || 0});
 export function makeCustomerUrl(slug, label, type) {
   const normalized = label.trim();
