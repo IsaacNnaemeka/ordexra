@@ -13,7 +13,8 @@ import {
   getBusiness,
   getCatalogue,
   getOrderStatus,
-  subscribeToBusiness,
+  subscribeToCatalogue,
+  subscribeToRecord,
 } from "../../customer/customerData";
 import useCustomerCart from "../../customer/useCustomerCart";
 import { readCustomerHistory, saveCustomerRecord, updateCustomerRecord } from "../../customer/customerHistory";
@@ -152,7 +153,7 @@ function ScanPageContent({ businessSlug }) {
       }
     };
     void load();
-    const unsubscribe = subscribeToBusiness("", () => void load());
+    const unsubscribe = subscribeToCatalogue(businessSlug, () => void load());
     return () => {
       active = false;
       unsubscribe();
@@ -160,36 +161,41 @@ function ScanPageContent({ businessSlug }) {
   }, [businessSlug]);
 
   useEffect(() => {
-    if (!activeOrder) return undefined;
+    if (!activeOrder?.trackingToken) return undefined;
     let active = true;
     const refreshStatus = async () => {
       try {
-        const current = await getOrderStatus(businessSlug, activeOrder.id, activeOrder.kind);
-        if (active && current) { setActiveOrder(current); setHistory(updateCustomerRecord(businessSlug,current)); }
+        const current = await getOrderStatus(activeOrder);
+        if (active && current) {
+          const updated = { ...activeOrder, ...current };
+          setActiveOrder(updated);
+          setHistory(updateCustomerRecord(businessSlug, updated));
+        }
       } catch (error) {
         if (active) setActionError(error.message);
       }
     };
-    const unsubscribe = subscribeToBusiness(business?.id || "", refreshStatus);
+    const unsubscribe = subscribeToRecord(activeOrder, refreshStatus);
+    void refreshStatus();
     const timer = window.setInterval(refreshStatus, 3000);
     return () => {
       active = false;
       unsubscribe();
       window.clearInterval(timer);
     };
-  }, [businessSlug, business?.id, activeOrder?.id]);
+  }, [businessSlug, activeOrder?.trackingToken]);
 
   useEffect(() => {
     if (!showHistory) return undefined;
     let active = true;
     const refreshHistory = async () => {
       const pending = readCustomerHistory(businessSlug).filter(
-        (record) => !["done", "cancelled"].includes(record.status),
+        (record) => record.trackingToken && !["done", "cancelled"].includes(record.status),
       );
       const refreshed = await Promise.all(
         pending.map(async (record) => {
           try {
-            return (await getOrderStatus(businessSlug, record.id, record.kind)) || record;
+            return { ...record, ...await getOrderStatus(record) };
           } catch {
             return record;
           }
@@ -286,7 +292,7 @@ function ScanPageContent({ businessSlug }) {
           catalogue={catalogue}
           cart={cart}
           onRequest={(title, station) =>
-            void submitRequest({ title, station, items: [title] })
+            void submitRequest({ title, station })
           }
         />
       );
