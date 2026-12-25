@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import AuthLayout from "./AuthLayout.jsx";
 import PasswordField from "./PasswordField.jsx";
@@ -61,9 +61,9 @@ function Login() {
           autoComplete="current-password" value={password} onChange={setPassword} />
 
         <div className="login-options">
-          <button type="button" className="login-forgot">
+          <Link to="/forgot-password" state={{ email }} className="login-forgot">
             Forgot password?
-          </button>
+          </Link>
         </div>
 
         {error && <p className="su-error--box" role="alert">{error}</p>}
